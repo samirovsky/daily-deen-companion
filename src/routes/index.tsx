@@ -1,24 +1,105 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { DateHeader } from "@/components/DateHeader";
+import { PrayerMatrix } from "@/components/PrayerMatrix";
+import { QuranTracker } from "@/components/QuranTracker";
+import { TasksList } from "@/components/TasksList";
+import { HadithCard } from "@/components/HadithCard";
+import { StreakStrip } from "@/components/StreakStrip";
+import { BottomNav } from "@/components/BottomNav";
+import { loadLog, loadProfile, saveLog, type DailyLog, type Profile } from "@/lib/storage";
+import { dateKey, daysUntilNextRamadan, isRamadan } from "@/lib/hijri";
+import { scheduleAll } from "@/lib/notifications";
+import { Link } from "@tanstack/react-router";
+import { MapPin } from "lucide-react";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "Today — Sakina" },
+      {
+        name: "description",
+        content:
+          "Your daily Islamic dashboard: prayers, Quran, adhkar, and reflection — for every day of the year.",
+      },
+      { property: "og:title", content: "Today — Sakina" },
+      {
+        property: "og:description",
+        content: "Your daily Islamic dashboard for prayers, Quran, and adhkar.",
+      },
+    ],
+  }),
+  component: TodayPage,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+function TodayPage() {
+  const [date] = useState(() => new Date());
+  const [log, setLog] = useState<DailyLog>(() => loadLog(dateKey(new Date())));
+  const [profile, setProfile] = useState<Profile>(() => loadProfile());
+
+  useEffect(() => {
+    setLog(loadLog(dateKey(date)));
+    setProfile(loadProfile());
+  }, [date]);
+
+  useEffect(() => {
+    scheduleAll(profile);
+  }, [profile]);
+
+  const update = (next: DailyLog) => {
+    setLog(next);
+    saveLog(next);
+  };
+
+  const ramadan = isRamadan(date);
+  const untilRamadan = daysUntilNextRamadan(date);
+  const needsLocation = profile.latitude == null || profile.longitude == null;
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="min-h-screen bg-background text-foreground geometric-pattern pb-24">
+      <DateHeader date={date} />
+
+      <main className="max-w-md mx-auto px-6 space-y-8">
+        {needsLocation && (
+          <Link
+            to="/settings"
+            className="flex items-center gap-3 p-4 rounded-xl bg-white border border-gold/30"
+          >
+            <div className="size-9 rounded-full bg-gold/10 flex items-center justify-center">
+              <MapPin className="size-4 text-gold" />
+            </div>
+            <div className="flex-1">
+              <p className="text-sm font-medium text-ink">Set your location</p>
+              <p className="text-xs text-zinc-500">To show accurate prayer times</p>
+            </div>
+            <span className="text-xs text-gold font-medium">Set →</span>
+          </Link>
+        )}
+
+        <PrayerMatrix log={log} date={date} profile={profile} onChange={update} />
+        <QuranTracker log={log} profile={profile} onChange={update} />
+        <TasksList log={log} date={date} onChange={update} />
+        <HadithCard date={date} />
+        <StreakStrip />
+
+        {!ramadan && untilRamadan <= 60 && (
+          <div className="p-5 rounded-xl bg-gold/10 border border-gold/20 flex items-center gap-4">
+            <div className="size-11 rounded-xl bg-gold/20 grid place-items-center font-serif italic font-bold text-gold text-xl">
+              R
+            </div>
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wide text-gold">
+                Ramadan Countdown
+              </p>
+              <p className="text-sm text-ink">
+                {untilRamadan} day{untilRamadan === 1 ? "" : "s"} until Ramadan
+              </p>
+            </div>
+          </div>
+        )}
+      </main>
+
+      <BottomNav />
     </div>
   );
 }
