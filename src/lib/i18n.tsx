@@ -107,6 +107,7 @@ const en: Record<string, string> = {
   "tadabbur.placeholder":
     "What did you study in the Quran today? What did you understand, and what will you apply in your life?",
   "guide.play": "Play recitation",
+  "guide.playChapter": "Listen to the full adhkar (native recitation)",
   "settings.tasks": "Daily tasks",
   "settings.tasksDesc": "Choose which disciplines appear on your Today screen.",
   "settings.reciter": "Reciter",
@@ -316,6 +317,7 @@ const fr: Record<string, string> = {
   "tadabbur.placeholder":
     "Qu'avez-vous étudié dans le Coran aujourd'hui ? Qu'avez-vous compris, et qu'allez-vous appliquer dans votre vie ?",
   "guide.play": "Écouter la récitation",
+  "guide.playChapter": "Écouter tous les adhkar (récitation native)",
   "settings.tasks": "Tâches quotidiennes",
   "settings.tasksDesc": "Choisissez les disciplines affichées sur votre écran Aujourd'hui.",
   "settings.reciter": "Récitateur",
@@ -525,6 +527,7 @@ const ar: Record<string, string> = {
   "tadabbur.notes": "ملاحظات",
   "tadabbur.placeholder": "ماذا درست في القرآن اليوم؟ ماذا فهمت، وماذا ستطبق في حياتك؟",
   "guide.play": "تشغيل التلاوة",
+  "guide.playChapter": "الاستماع إلى الأذكار كاملة (بصوت قارئ)",
   "settings.tasks": "المهام اليومية",
   "settings.tasksDesc": "اختر الأعمال التي تظهر في شاشة اليوم.",
   "settings.reciter": "القارئ",

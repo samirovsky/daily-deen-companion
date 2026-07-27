@@ -6,8 +6,12 @@
 // lines that accompany (never replace) the Arabic; `translit` helps
 // non-Arabic speakers pronounce the text.
 
-// When `quran` is set, the text is Quranic and the audio button plays an
-// official recitation (user's chosen reciter) instead of speech synthesis.
+// Audio policy for Arabic religious text — NEVER speech synthesis:
+// - `quran` set → official recitation by the user's chosen reciter.
+// - `audioUrl` set → native recording from Hisn al-Muslim (hisnmuslim.com),
+//   matched to this exact text via the source's own Arabic text (verified
+//   by normalized text containment, never by guessed file numbers).
+// - neither set → no Arabic audio button is shown for this text.
 export interface QuranRef {
   surah: number;
   ayah: number;
@@ -22,6 +26,7 @@ export interface GuidanceItem {
   ref: string;
   repeat?: number;
   quran?: QuranRef;
+  audioUrl?: string;
 }
 
 export interface GuidanceEvidence {
@@ -30,16 +35,22 @@ export interface GuidanceEvidence {
   fr: string;
   ref: string;
   quran?: QuranRef;
+  audioUrl?: string;
 }
 
 export interface Guidance {
   key: string;
   why: GuidanceEvidence[];
   items: GuidanceItem[];
+  // One native recording covering the whole adhkar chapter (Hisn al-Muslim).
+  chapterAudioUrl?: string;
 }
+
+const HISN = "https://www.hisnmuslim.com/audio/ar";
 
 const morningAdhkar: Guidance = {
   key: "adhkar_morning",
+  chapterAudioUrl: `${HISN}/ar_7esn_AlMoslem_by_Doors_028.mp3`,
   why: [
     {
       arabic: "فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ",
@@ -62,6 +73,7 @@ const morningAdhkar: Guidance = {
         "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
       translit:
         "Asbahna wa asbahal-mulku lillah, walhamdu lillah, la ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamdu wa huwa 'ala kulli shay'in qadir",
+      audioUrl: `${HISN}/77.mp3`,
       en: "We have entered the morning and the dominion belongs to Allah. Praise be to Allah; there is no god but Allah alone, without partner. His is the dominion and the praise, and He has power over all things.",
       fr: "Nous voici au matin et la royauté appartient à Allah. Louange à Allah ; il n'y a de divinité qu'Allah, Unique, sans associé. À Lui la royauté et la louange, et Il est capable de toute chose.",
       ref: "Sahih Muslim 2723",
@@ -69,6 +81,7 @@ const morningAdhkar: Guidance = {
     {
       arabic: "اللَّهُمَّ بِكَ أَصْبَحْنَا وَبِكَ أَمْسَيْنَا وَبِكَ نَحْيَا وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ",
       translit: "Allahumma bika asbahna wa bika amsayna wa bika nahya wa bika namutu wa ilaykan-nushur",
+      audioUrl: `${HISN}/78.mp3`,
       en: "O Allah, by You we enter the morning and by You we enter the evening; by You we live and by You we die, and to You is the resurrection.",
       fr: "Ô Allah, par Toi nous voici au matin et par Toi nous voici au soir ; par Toi nous vivons et par Toi nous mourons, et vers Toi est la résurrection.",
       ref: "Sunan at-Tirmidhi 3391",
@@ -78,6 +91,7 @@ const morningAdhkar: Guidance = {
         "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
       translit:
         "Allahumma anta rabbi la ilaha illa ant, khalaqtani wa ana 'abduk, wa ana 'ala 'ahdika wa wa'dika mas-tata't, a'udhu bika min sharri ma sana't, abu'u laka bini'matika 'alayya, wa abu'u bidhanbi faghfir li fa innahu la yaghfirudh-dhunuba illa ant",
+      audioUrl: `${HISN}/79.mp3`,
       en: "O Allah, You are my Lord; there is no god but You. You created me and I am Your servant, keeping Your covenant and promise as best I can. I seek refuge in You from the evil I have done. I acknowledge Your favor upon me and I acknowledge my sin, so forgive me — none forgives sins but You. (Sayyid al-Istighfar)",
       fr: "Ô Allah, Tu es mon Seigneur ; il n'y a de divinité que Toi. Tu m'as créé et je suis Ton serviteur, fidèle autant que je le peux à Ton pacte et à Ta promesse. Je me réfugie auprès de Toi contre le mal que j'ai commis. Je reconnais Ton bienfait envers moi et je reconnais mon péché : pardonne-moi, car nul ne pardonne les péchés sauf Toi. (Sayyid al-Istighfar)",
       ref: "Sahih al-Bukhari 6306",
@@ -85,6 +99,7 @@ const morningAdhkar: Guidance = {
     {
       arabic: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
       translit: "Subhanallahi wa bihamdih",
+      audioUrl: `${HISN}/91.mp3`,
       en: "Glory be to Allah and praise Him.",
       fr: "Gloire et louange à Allah.",
       ref: "Sahih Muslim 2692",
@@ -95,6 +110,7 @@ const morningAdhkar: Guidance = {
 
 const eveningAdhkar: Guidance = {
   key: "adhkar_evening",
+  chapterAudioUrl: `${HISN}/ar_7esn_AlMoslem_by_Doors_028.mp3`,
   why: [
     {
       arabic: "وَسَبِّحْ بِحَمْدِ رَبِّكَ قَبْلَ طُلُوعِ الشَّمْسِ وَقَبْلَ الْغُرُوبِ",
@@ -110,6 +126,7 @@ const eveningAdhkar: Guidance = {
         "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
       translit:
         "Amsayna wa amsal-mulku lillah, walhamdu lillah, la ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamdu wa huwa 'ala kulli shay'in qadir",
+      audioUrl: `${HISN}/77.mp3`,
       en: "We have entered the evening and the dominion belongs to Allah. Praise be to Allah; there is no god but Allah alone, without partner. His is the dominion and the praise, and He has power over all things.",
       fr: "Nous voici au soir et la royauté appartient à Allah. Louange à Allah ; il n'y a de divinité qu'Allah, Unique, sans associé. À Lui la royauté et la louange, et Il est capable de toute chose.",
       ref: "Sahih Muslim 2723",
@@ -117,6 +134,7 @@ const eveningAdhkar: Guidance = {
     {
       arabic: "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",
       translit: "A'udhu bikalimatillahit-tammati min sharri ma khalaq",
+      audioUrl: `${HISN}/97.mp3`,
       en: "I seek refuge in the perfect words of Allah from the evil of what He created.",
       fr: "Je me réfugie dans les paroles parfaites d'Allah contre le mal de ce qu'Il a créé.",
       ref: "Sahih Muslim 2708",
@@ -125,6 +143,7 @@ const eveningAdhkar: Guidance = {
     {
       arabic: "قُلْ هُوَ اللَّهُ أَحَدٌ، وَقُلْ أَعُوذُ بِرَبِّ الْفَلَقِ، وَقُلْ أَعُوذُ بِرَبِّ النَّاسِ",
       translit: "Surah Al-Ikhlas, Surah Al-Falaq, Surah An-Nas",
+      audioUrl: `${HISN}/76.mp3`,
       en: "Recite Surah Al-Ikhlas, Al-Falaq, and An-Nas three times each.",
       fr: "Récitez les sourates Al-Ikhlas, Al-Falaq et An-Nas trois fois chacune.",
       ref: "Sunan Abi Dawud 5082",
@@ -135,6 +154,7 @@ const eveningAdhkar: Guidance = {
 
 const sleepAdhkar: Guidance = {
   key: "adhkar_sleep",
+  chapterAudioUrl: `${HISN}/ar_7esn_AlMoslem_by_Doors_029.mp3`,
   why: [
     {
       arabic:
@@ -157,6 +177,7 @@ const sleepAdhkar: Guidance = {
     {
       arabic: "سُبْحَانَ اللَّهِ (٣٣) الْحَمْدُ لِلَّهِ (٣٣) اللَّهُ أَكْبَرُ (٣٤)",
       translit: "Subhanallah ×33, Alhamdulillah ×33, Allahu Akbar ×34",
+      audioUrl: `${HISN}/106.mp3`,
       en: "Glory be to Allah (33), praise be to Allah (33), Allah is Greatest (34) — better for you than a servant, as the Prophet ﷺ taught Ali and Fatima.",
       fr: "Gloire à Allah (33), louange à Allah (33), Allah est le Plus Grand (34) — meilleur pour vous qu'un serviteur, comme le Prophète ﷺ l'enseigna à Ali et Fatima.",
       ref: "Sahih al-Bukhari 6318",
@@ -164,6 +185,7 @@ const sleepAdhkar: Guidance = {
     {
       arabic: "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا",
       translit: "Bismika Allahumma amutu wa ahya",
+      audioUrl: `${HISN}/105.mp3`,
       en: "In Your name, O Allah, I die and I live.",
       fr: "En Ton nom, ô Allah, je meurs et je vis.",
       ref: "Sahih al-Bukhari 6324",
@@ -171,6 +193,7 @@ const sleepAdhkar: Guidance = {
     {
       arabic: "اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ",
       translit: "Allahumma qini 'adhabaka yawma tab'athu 'ibadak",
+      audioUrl: `${HISN}/104.mp3`,
       en: "O Allah, protect me from Your punishment on the Day You resurrect Your servants.",
       fr: "Ô Allah, protège-moi de Ton châtiment le Jour où Tu ressusciteras Tes serviteurs.",
       ref: "Sunan Abi Dawud 5045",
@@ -193,6 +216,7 @@ const istighfar: Guidance = {
     {
       arabic: "وَاللَّهِ إِنِّي لَأَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ فِي الْيَوْمِ أَكْثَرَ مِنْ سَبْعِينَ مَرَّةً",
       en: "By Allah, I seek Allah's forgiveness and turn to Him more than seventy times a day. — the Prophet ﷺ",
+      audioUrl: `${HISN}/248.mp3`,
       fr: "Par Allah, je demande pardon à Allah et me repens à Lui plus de soixante-dix fois par jour. — le Prophète ﷺ",
       ref: "Sahih al-Bukhari 6307",
     },
@@ -229,6 +253,7 @@ const salawat: Guidance = {
     {
       arabic: "مَنْ صَلَّى عَلَيَّ صَلَاةً صَلَّى اللَّهُ عَلَيْهِ بِهَا عَشْرًا",
       en: "Whoever sends one blessing upon me, Allah sends ten upon him.",
+      audioUrl: `${HISN}/219.mp3`,
       fr: "Quiconque prie une fois sur moi, Allah prie dix fois sur lui.",
       ref: "Sahih Muslim 408",
     },
@@ -239,6 +264,7 @@ const salawat: Guidance = {
         "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ",
       translit:
         "Allahumma salli 'ala Muhammadin wa 'ala ali Muhammad, kama sallayta 'ala Ibrahima wa 'ala ali Ibrahim, innaka Hamidun Majid. Allahumma barik 'ala Muhammadin wa 'ala ali Muhammad, kama barakta 'ala Ibrahima wa 'ala ali Ibrahim, innaka Hamidun Majid",
+      audioUrl: `${HISN}/53.mp3`,
       en: "O Allah, send Your blessings upon Muhammad and the family of Muhammad as You sent blessings upon Ibrahim and the family of Ibrahim; You are Praiseworthy, Glorious. O Allah, bless Muhammad and the family of Muhammad as You blessed Ibrahim and the family of Ibrahim; You are Praiseworthy, Glorious. (As-Salat al-Ibrahimiyya)",
       fr: "Ô Allah, prie sur Muhammad et sur la famille de Muhammad comme Tu as prié sur Ibrahim et sur la famille d'Ibrahim ; Tu es Digne de louange et de gloire. Ô Allah, bénis Muhammad et la famille de Muhammad comme Tu as béni Ibrahim et la famille d'Ibrahim ; Tu es Digne de louange et de gloire. (As-Salat al-Ibrahimiyya)",
       ref: "Sahih al-Bukhari 3370",
@@ -255,6 +281,7 @@ const salawat: Guidance = {
 
 const adhkarSalah: Guidance = {
   key: "adhkar_salah",
+  chapterAudioUrl: `${HISN}/ar_7esn_AlMoslem_by_Doors_026.mp3`,
   why: [
     {
       arabic:
@@ -276,6 +303,7 @@ const adhkarSalah: Guidance = {
         "أَسْتَغْفِرُ اللَّهَ (٣) اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ",
       translit:
         "Astaghfirullah (×3). Allahumma antas-salam wa minkas-salam, tabarakta ya dhal-jalali wal-ikram",
+      audioUrl: `${HISN}/66.mp3`,
       en: "I seek Allah's forgiveness (×3). O Allah, You are Peace and from You is peace; blessed are You, Possessor of majesty and honor.",
       fr: "Je demande pardon à Allah (×3). Ô Allah, Tu es la Paix et de Toi vient la paix ; béni sois-Tu, Détenteur de la majesté et de la générosité.",
       ref: "Sahih Muslim 591",
@@ -285,6 +313,7 @@ const adhkarSalah: Guidance = {
         "سُبْحَانَ اللَّهِ (٣٣) الْحَمْدُ لِلَّهِ (٣٣) اللَّهُ أَكْبَرُ (٣٣) ثُمَّ: لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
       translit:
         "Subhanallah ×33, Alhamdulillah ×33, Allahu Akbar ×33, then: la ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamdu wa huwa 'ala kulli shay'in qadir",
+      audioUrl: `${HISN}/69.mp3`,
       en: "Glory be to Allah (33), praise be to Allah (33), Allah is Greatest (33), completing the hundred with: there is no god but Allah alone, without partner; His is the dominion and the praise, and He has power over all things.",
       fr: "Gloire à Allah (33), louange à Allah (33), Allah est le Plus Grand (33), en complétant la centaine par : il n'y a de divinité qu'Allah, Unique, sans associé ; à Lui la royauté et la louange, et Il est capable de toute chose.",
       ref: "Sahih Muslim 597",
@@ -308,6 +337,7 @@ const tahlil: Guidance = {
       arabic:
         "مَنْ قَالَ لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ... فِي يَوْمٍ مِائَةَ مَرَّةٍ كَانَتْ لَهُ عَدْلَ عَشْرِ رِقَابٍ، وَكُتِبَتْ لَهُ مِائَةُ حَسَنَةٍ، وَمُحِيَتْ عَنْهُ مِائَةُ سَيِّئَةٍ، وَكَانَتْ لَهُ حِرْزًا مِنَ الشَّيْطَانِ يَوْمَهُ ذَلِكَ حَتَّى يُمْسِيَ",
       en: "Whoever says it one hundred times a day: it equals freeing ten slaves, one hundred good deeds are recorded for him, one hundred sins erased, and it is a protection from Shaytan for that day until evening.",
+      audioUrl: `${HISN}/255.mp3`,
       fr: "Quiconque le dit cent fois par jour : cela équivaut à affranchir dix esclaves, cent bonnes actions lui sont inscrites, cent péchés effacés, et c'est une protection contre Shaytan ce jour-là jusqu'au soir.",
       ref: "Sahih al-Bukhari 3293",
     },
@@ -318,6 +348,7 @@ const tahlil: Guidance = {
         "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
       translit:
         "La ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamdu, wa huwa 'ala kulli shay'in qadir",
+      audioUrl: `${HISN}/255.mp3`,
       en: "There is no god but Allah alone, without partner; His is the dominion and the praise, and He has power over all things.",
       fr: "Il n'y a de divinité qu'Allah, Unique, sans associé ; à Lui la royauté et la louange, et Il est capable de toute chose.",
       ref: "Sahih al-Bukhari 3293",
@@ -332,6 +363,7 @@ const hawqala: Guidance = {
     {
       arabic: "قَالَ رَسُولُ اللَّهِ ﷺ: لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ، كَنْزٌ مِنْ كُنُوزِ الْجَنَّةِ",
       en: "The Messenger of Allah ﷺ said: 'There is no might nor power except with Allah' is a treasure among the treasures of Paradise.",
+      audioUrl: `${HISN}/260.mp3`,
       fr: "Le Messager d'Allah ﷺ a dit : « Il n'y a de force ni de puissance qu'en Allah » est un trésor parmi les trésors du Paradis.",
       ref: "Sahih al-Bukhari 6384",
     },
@@ -340,6 +372,7 @@ const hawqala: Guidance = {
     {
       arabic: "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ",
       translit: "La hawla wa la quwwata illa billah",
+      audioUrl: `${HISN}/260.mp3`,
       en: "There is no might nor power except with Allah.",
       fr: "Il n'y a de force ni de puissance qu'en Allah.",
       ref: "Sahih al-Bukhari 6384",
@@ -355,6 +388,7 @@ const subhanAzim: Guidance = {
       arabic:
         "كَلِمَتَانِ خَفِيفَتَانِ عَلَى اللِّسَانِ، ثَقِيلَتَانِ فِي الْمِيزَانِ، حَبِيبَتَانِ إِلَى الرَّحْمَنِ: سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ",
       en: "Two phrases light on the tongue, heavy on the scale, beloved to the Most Merciful: Glory and praise be to Allah; glory be to Allah the Magnificent.",
+      audioUrl: `${HISN}/256.mp3`,
       fr: "Deux paroles légères sur la langue, lourdes dans la balance, aimées du Tout Miséricordieux : Gloire et louange à Allah ; gloire à Allah l'Immense.",
       ref: "Sahih al-Bukhari 6682",
     },
@@ -363,6 +397,7 @@ const subhanAzim: Guidance = {
     {
       arabic: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ",
       translit: "Subhanallahi wa bihamdihi, subhanallahil-'azim",
+      audioUrl: `${HISN}/256.mp3`,
       en: "Glory and praise be to Allah; glory be to Allah the Magnificent.",
       fr: "Gloire et louange à Allah ; gloire à Allah l'Immense.",
       ref: "Sahih al-Bukhari 6682",

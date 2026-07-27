@@ -93,6 +93,13 @@ export function playSurah(key: ReciterKey, surah: number) {
   playQueue();
 }
 
+// Play a single verified recording URL (e.g. Hisn al-Muslim native adhkar).
+export function playUrl(url: string) {
+  stopAudio();
+  queue = [url];
+  playQueue();
+}
+
 // --- Speech synthesis (non-Quranic text), male voice preferred ---
 
 const MALE_VOICE_HINTS: Record<string, string[]> = {

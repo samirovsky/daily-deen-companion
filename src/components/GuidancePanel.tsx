@@ -1,41 +1,51 @@
 import { guidanceFor, type QuranRef } from "@/lib/guidance";
 import { useI18n } from "@/lib/i18n";
 import { loadProfile } from "@/lib/storage";
-import { DEFAULT_RECITER, RECITERS, playAyahRange, playSurah, speak } from "@/lib/recitation";
+import {
+  DEFAULT_RECITER,
+  RECITERS,
+  playAyahRange,
+  playSurah,
+  playUrl,
+  speak,
+} from "@/lib/recitation";
 import { surahByNumber } from "@/lib/quran-data";
 import { Play, Volume2 } from "lucide-react";
 
-// Quranic text plays an official recitation (user's chosen reciter);
-// everything else uses speech synthesis with a male voice preferred.
-function playArabic(text: string, quran?: QuranRef) {
-  if (quran) {
-    const reciter = loadProfile().reciter ?? DEFAULT_RECITER;
-    playAyahRange(reciter, quran.surah, quran.ayah, quran.ayahEnd);
-  } else {
-    speak(text, "ar-SA");
-  }
-}
-
+// Audio policy: Arabic religious text is NEVER synthesized. Quranic text
+// plays the user's chosen reciter; adhkar/hadith play verified native
+// Hisn al-Muslim recordings; texts with neither get no Arabic button.
+// Speech synthesis is only used for EN/FR translation lines.
 function SpeakButtons({
-  arabic,
   main,
   quran,
+  audioUrl,
 }: {
-  arabic: string;
   main?: string;
   quran?: QuranRef;
+  audioUrl?: string;
 }) {
   const { t, lang, locale } = useI18n();
+  const playArabic = quran
+    ? () => {
+        const reciter = loadProfile().reciter ?? DEFAULT_RECITER;
+        playAyahRange(reciter, quran.surah, quran.ayah, quran.ayahEnd);
+      }
+    : audioUrl
+      ? () => playUrl(audioUrl)
+      : null;
   return (
     <span className="inline-flex gap-1 shrink-0">
-      <button
-        onClick={() => playArabic(arabic, quran)}
-        aria-label={quran ? t("guide.play") : t("guide.listenAr")}
-        title={quran ? t("guide.play") : t("guide.listenAr")}
-        className="size-7 rounded-full bg-gold/10 text-gold hover:bg-gold/20 flex items-center justify-center"
-      >
-        <Volume2 className="size-3.5" />
-      </button>
+      {playArabic && (
+        <button
+          onClick={playArabic}
+          aria-label={t("guide.play")}
+          title={t("guide.play")}
+          className="size-7 rounded-full bg-gold/10 text-gold hover:bg-gold/20 flex items-center justify-center"
+        >
+          <Volume2 className="size-3.5" />
+        </button>
+      )}
       {lang !== "ar" && main && (
         <button
           onClick={() => speak(main, locale)}
@@ -76,6 +86,20 @@ export function GuidancePanel({ guidanceKey }: { guidanceKey: string }) {
           <span className="font-arabic text-sm opacity-80">{reciterInfo.arabic}</span>
         </button>
       )}
+
+      {guidance.chapterAudioUrl && (
+        <button
+          onClick={() => playUrl(guidance.chapterAudioUrl!)}
+          className="w-full flex items-center gap-3 p-3 rounded-lg bg-ink text-sand"
+        >
+          <span className="size-8 rounded-full bg-gold/20 flex items-center justify-center shrink-0">
+            <Play className="size-3.5 text-gold" />
+          </span>
+          <span className="flex-1 text-start text-sm font-medium">{t("guide.playChapter")}</span>
+          <span className="font-arabic text-sm opacity-80">حصن المسلم</span>
+        </button>
+      )}
+
       {guidance.why.length > 0 && (
         <div className="space-y-3">
           <p className="text-[10px] uppercase tracking-[0.18em] text-gold font-bold">
@@ -88,9 +112,9 @@ export function GuidancePanel({ guidanceKey }: { guidanceKey: string }) {
                   {ev.arabic}
                 </p>
                 <SpeakButtons
-                  arabic={ev.arabic}
                   main={lang === "fr" ? ev.fr : ev.en}
                   quran={ev.quran}
+                  audioUrl={ev.audioUrl}
                 />
               </div>
               {lang !== "ar" && (
@@ -123,9 +147,9 @@ export function GuidancePanel({ guidanceKey }: { guidanceKey: string }) {
                   )}
                 </p>
                 <SpeakButtons
-                  arabic={item.arabic}
                   main={lang === "fr" ? item.fr : item.en}
                   quran={item.quran}
+                  audioUrl={item.audioUrl}
                 />
               </div>
               {lang !== "ar" && (
