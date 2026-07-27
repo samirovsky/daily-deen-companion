@@ -523,6 +523,13 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const saved = loadProfile().language;
     if (saved && saved !== lang) setLangState(saved);
+    // Adopt a language restored by a cloud profile pull (fresh device).
+    const onRemoteSync = () => {
+      const pulled = loadProfile().language;
+      if (pulled) setLangState(pulled);
+    };
+    window.addEventListener("companion:remote-sync", onRemoteSync);
+    return () => window.removeEventListener("companion:remote-sync", onRemoteSync);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

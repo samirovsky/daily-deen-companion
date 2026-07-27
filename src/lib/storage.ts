@@ -1,5 +1,5 @@
-// Local-first storage with optional cloud sync
-import { supabase } from "@/integrations/supabase/client";
+// Local-first storage. Cloud sync is handled by src/lib/sync.ts, which
+// registers listeners here — this module never talks to the network itself.
 import { dateKey } from "./hijri";
 
 export interface PrayerState {
@@ -67,28 +67,35 @@ export function loadLog(date: string): DailyLog {
   return emptyLog(date);
 }
 
+type LogSaveListener = (log: DailyLog) => void;
+type ProfileSaveListener = (profile: Profile) => void;
+let logSaveListener: LogSaveListener | null = null;
+let profileSaveListener: ProfileSaveListener | null = null;
+
+export function onLogSave(fn: LogSaveListener) {
+  logSaveListener = fn;
+}
+
+export function onProfileSave(fn: ProfileSaveListener) {
+  profileSaveListener = fn;
+}
+
 export function saveLog(log: DailyLog) {
   if (typeof window === "undefined") return;
   localStorage.setItem(LS_PREFIX + log.date, JSON.stringify(log));
-  // Fire-and-forget cloud sync
-  void syncLogToCloud(log);
+  logSaveListener?.(log);
 }
 
-async function syncLogToCloud(log: DailyLog) {
-  try {
-    const { data } = await supabase.auth.getSession();
-    if (!data.session) return;
-    await supabase
-      .from("daily_logs")
-      .upsert(
-        {
-          user_id: data.session.user.id,
-          log_date: log.date,
-          data: log as unknown as never,
-        },
-        { onConflict: "user_id,log_date" },
-      );
-  } catch {}
+// Persist without notifying the sync layer — used when applying rows pulled
+// FROM the cloud, so they are not immediately echoed back up.
+export function writeLocalLog(log: DailyLog) {
+  if (typeof window === "undefined") return;
+  localStorage.setItem(LS_PREFIX + log.date, JSON.stringify(log));
+}
+
+export function hasLocalLog(date: string): boolean {
+  if (typeof window === "undefined") return false;
+  return localStorage.getItem(LS_PREFIX + date) != null;
 }
 
 export function loadAllLogs(): DailyLog[] {
@@ -141,6 +148,17 @@ export function loadProfile(): Profile {
 export function saveProfile(p: Profile) {
   if (typeof window === "undefined") return;
   localStorage.setItem(LS_PROFILE, JSON.stringify(p));
+  profileSaveListener?.(p);
+}
+
+export function writeLocalProfile(p: Profile) {
+  if (typeof window === "undefined") return;
+  localStorage.setItem(LS_PROFILE, JSON.stringify(p));
+}
+
+export function hasLocalProfile(): boolean {
+  if (typeof window === "undefined") return false;
+  return localStorage.getItem(LS_PROFILE) != null;
 }
 
 // Streak / analytics helpers

@@ -48,6 +48,7 @@ export type Database = {
           created_at: string
           display_name: string | null
           id: string
+          language: string | null
           latitude: number | null
           longitude: number | null
           madhab: string | null
@@ -61,6 +62,7 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           id: string
+          language?: string | null
           latitude?: number | null
           longitude?: number | null
           madhab?: string | null
@@ -74,6 +76,7 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           id?: string
+          language?: string | null
           latitude?: number | null
           longitude?: number | null
           madhab?: string | null

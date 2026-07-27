@@ -10,6 +10,7 @@ import { BottomNav } from "@/components/BottomNav";
 import { loadLog, loadProfile, saveLog, type DailyLog, type Profile } from "@/lib/storage";
 import { dateKey, daysUntilNextRamadan, isRamadan } from "@/lib/hijri";
 import { scheduleAll } from "@/lib/notifications";
+import { REMOTE_SYNC_EVENT } from "@/lib/sync";
 import { useI18n } from "@/lib/i18n";
 import { Link } from "@tanstack/react-router";
 import { MapPin } from "lucide-react";
@@ -42,6 +43,16 @@ function TodayPage() {
   useEffect(() => {
     setLog(loadLog(dateKey(date)));
     setProfile(loadProfile());
+  }, [date]);
+
+  // Re-read local state after a cloud pull merges rows (fresh-device restore).
+  useEffect(() => {
+    const refresh = () => {
+      setLog(loadLog(dateKey(date)));
+      setProfile(loadProfile());
+    };
+    window.addEventListener(REMOTE_SYNC_EVENT, refresh);
+    return () => window.removeEventListener(REMOTE_SYNC_EVENT, refresh);
   }, [date]);
 
   useEffect(() => {
