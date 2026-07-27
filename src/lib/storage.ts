@@ -23,10 +23,9 @@ export interface DailyLog {
   tasks: Record<string, boolean>;
   counters: Record<string, number>; // e.g. istighfar: 100
   quran: {
-    pagesRead: number;
-    juz?: number;
-    surah?: number;
-    ayah?: number;
+    pagesRead: number; // legacy unit (mushaf pages) — kept for historical logs
+    amount?: number; // reading logged in `unit`
+    unit?: "juz" | "ayat" | "surah";
   };
   reflection?: string;
   fasted?: boolean;
@@ -112,6 +111,14 @@ export function loadAllLogs(): DailyLog[] {
   return logs.sort((a, b) => a.date.localeCompare(b.date));
 }
 
+export interface SurahGoal {
+  surah: number; // 1-114
+  cadence: "daily" | "weekly";
+  weekday?: number; // 0 (Sun) - 6 (Sat), for weekly goals
+}
+
+export type PracticePreset = "basic" | "quran" | "dhikr" | "salat" | "all";
+
 export interface Profile {
   latitude?: number;
   longitude?: number;
@@ -122,6 +129,11 @@ export interface Profile {
   quranGoalDays: number;
   displayName?: string;
   language?: "en" | "fr" | "ar";
+  quranUnit?: "juz" | "ayat" | "surah";
+  surahGoals?: SurahGoal[];
+  practicePreset?: PracticePreset;
+  // null/undefined = all core tasks enabled (default behavior)
+  enabledTasks?: string[] | null;
 }
 
 export function loadProfile(): Profile {

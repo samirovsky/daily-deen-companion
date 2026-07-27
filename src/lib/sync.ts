@@ -67,6 +67,10 @@ function profileRow() {
     quran_goal_days: p.quranGoalDays,
     display_name: p.displayName ?? null,
     language: p.language ?? null,
+    quran_unit: p.quranUnit ?? null,
+    surah_goals: (p.surahGoals ?? null) as unknown as never,
+    practice_preset: p.practicePreset ?? null,
+    enabled_tasks: (p.enabledTasks ?? null) as unknown as never,
   };
 }
 
@@ -177,6 +181,10 @@ async function pull(): Promise<void> {
         quranGoalDays: p.quran_goal_days ?? 60,
         displayName: p.display_name ?? undefined,
         language: (p.language as Profile["language"]) ?? undefined,
+        quranUnit: (p.quran_unit as Profile["quranUnit"]) ?? undefined,
+        surahGoals: (p.surah_goals as unknown as Profile["surahGoals"]) ?? undefined,
+        practicePreset: (p.practice_preset as Profile["practicePreset"]) ?? undefined,
+        enabledTasks: (p.enabled_tasks as unknown as Profile["enabledTasks"]) ?? undefined,
       };
       writeLocalProfile(profile);
       changed = true;

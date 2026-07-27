@@ -91,7 +91,7 @@ function TodayPage() {
 
         <PrayerMatrix log={log} date={date} profile={profile} onChange={update} />
         <QuranTracker log={log} profile={profile} onChange={update} />
-        <TasksList log={log} date={date} onChange={update} />
+        <TasksList log={log} date={date} profile={profile} onChange={update} />
         <HadithCard date={date} />
         <StreakStrip />
 

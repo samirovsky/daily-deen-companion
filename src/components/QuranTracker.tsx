@@ -1,6 +1,7 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { DailyLog, Profile } from "@/lib/storage";
 import { loadAllLogs } from "@/lib/storage";
+import { QURAN_TOTALS, type QuranUnit } from "@/lib/quran-data";
 import { useI18n } from "@/lib/i18n";
 import { BookOpen } from "lucide-react";
 
@@ -10,32 +11,61 @@ interface Props {
   onChange: (log: DailyLog) => void;
 }
 
-const TOTAL_PAGES = 604; // Standard Madinah mushaf
+// Every log normalizes to a fraction of the whole Quran, so historical
+// pages-based logs (out of 604) and new juz/ayat/surah logs add up in one
+// khatm total without any data migration.
+function fractionOf(log: DailyLog): number {
+  const q = log.quran;
+  if (!q) return 0;
+  if (q.amount != null && q.unit) return q.amount / QURAN_TOTALS[q.unit];
+  return (q.pagesRead || 0) / QURAN_TOTALS.pages;
+}
 
 export function QuranTracker({ log, profile, onChange }: Props) {
   const { t } = useI18n();
-  const [pages, setPages] = useState<string>(String(log.quran.pagesRead));
+  const unit: QuranUnit = profile.quranUnit ?? "juz";
+  const total = QURAN_TOTALS[unit];
+
+  const todayAmount =
+    log.quran.unit === unit && log.quran.amount != null
+      ? log.quran.amount
+      : Math.round(fractionOf(log) * total);
+  const [amount, setAmount] = useState<string>(String(todayAmount));
+
+  useEffect(() => {
+    setAmount(String(todayAmount));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [unit, log.date]);
 
   const totals = useMemo(() => {
     const all = loadAllLogs();
     const monthStart = new Date();
     monthStart.setDate(1);
     monthStart.setHours(0, 0, 0, 0);
-    const monthPages = all
+    const monthFrac = all
       .filter((l) => new Date(l.date) >= monthStart)
-      .reduce((s, l) => s + (l.quran.pagesRead || 0), 0);
-    const lifetimePages = all.reduce((s, l) => s + (l.quran.pagesRead || 0), 0);
-    const khatms = Math.floor(lifetimePages / TOTAL_PAGES);
-    const currentProgressPages = lifetimePages % TOTAL_PAGES;
-    return { monthPages, lifetimePages, khatms, currentProgressPages };
-  }, [log]);
+      .reduce((s, l) => s + fractionOf(l), 0);
+    const lifetimeFrac = all.reduce((s, l) => s + fractionOf(l), 0);
+    const khatms = Math.floor(lifetimeFrac);
+    const currentFrac = lifetimeFrac - khatms;
+    return {
+      monthUnits: Math.round(monthFrac * total),
+      lifetimeUnits: Math.round(lifetimeFrac * total),
+      khatms,
+      currentUnits: Math.round(currentFrac * total),
+      pct: Math.min(100, Math.round(currentFrac * 100)),
+    };
+  }, [log, total]);
 
-  const dailyTarget = Math.ceil(TOTAL_PAGES / profile.quranGoalDays);
-  const pct = Math.min(100, Math.round((totals.currentProgressPages / TOTAL_PAGES) * 100));
-  const remaining = Math.max(0, dailyTarget - log.quran.pagesRead);
+  const dailyTarget = Math.max(1, Math.ceil(total / profile.quranGoalDays));
+  const remaining = Math.max(0, dailyTarget - todayAmount);
+  const unitLabel = t(`unit.${unit}`);
 
   const commit = (val: number) => {
-    onChange({ ...log, quran: { ...log.quran, pagesRead: Math.max(0, val) } });
+    onChange({
+      ...log,
+      quran: { ...log.quran, amount: Math.max(0, val), unit },
+    });
   };
 
   return (
@@ -55,7 +85,7 @@ export function QuranTracker({ log, profile, onChange }: Props) {
             <div>
               <p className="text-xs text-zinc-500">{t("quran.progress")}</p>
               <p className="text-lg font-serif font-medium text-ink">
-                {t("quran.pagesOf", { a: totals.currentProgressPages, b: TOTAL_PAGES })}
+                {t("quran.of", { a: totals.currentUnits, b: total, u: unitLabel })}
               </p>
             </div>
           </div>
@@ -69,15 +99,15 @@ export function QuranTracker({ log, profile, onChange }: Props) {
         <div className="h-1.5 w-full bg-zinc-100 rounded-full overflow-hidden">
           <div
             className="h-full bg-gold transition-[width] duration-500"
-            style={{ width: `${pct}%` }}
+            style={{ width: `${totals.pct}%` }}
           />
         </div>
         <div className="mt-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <button
               onClick={() => {
-                const v = Math.max(0, Number(pages) - 1);
-                setPages(String(v));
+                const v = Math.max(0, (Number(amount) || 0) - 1);
+                setAmount(String(v));
                 commit(v);
               }}
               className="size-8 rounded-full border border-black/10 text-ink"
@@ -86,22 +116,24 @@ export function QuranTracker({ log, profile, onChange }: Props) {
             </button>
             <input
               type="number"
-              value={pages}
-              onChange={(e) => setPages(e.target.value)}
-              onBlur={() => commit(Number(pages) || 0)}
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              onBlur={() => commit(Number(amount) || 0)}
               className="w-14 h-8 text-center text-sm font-medium bg-transparent border-b border-zinc-200 focus:border-gold outline-none"
             />
             <button
               onClick={() => {
-                const v = Number(pages) + 1;
-                setPages(String(v));
+                const v = (Number(amount) || 0) + 1;
+                setAmount(String(v));
                 commit(v);
               }}
               className="size-8 rounded-full bg-ink text-sand"
             >
               +
             </button>
-            <span className="text-xs text-zinc-500 ml-1">{t("quran.pagesToday")}</span>
+            <span className="text-xs text-zinc-500 ml-1">
+              {t("quran.todayCount", { u: unitLabel })}
+            </span>
           </div>
           <span className="text-xs text-zinc-500 italic">
             {remaining > 0 ? t("quran.toTarget", { n: remaining }) : t("quran.targetMet")}
@@ -113,7 +145,7 @@ export function QuranTracker({ log, profile, onChange }: Props) {
               {t("quran.thisMonth")}
             </p>
             <p className="text-sm font-serif font-medium text-ink">
-              {t("quran.pagesUnit", { n: totals.monthPages })}
+              {t("quran.count", { n: totals.monthUnits, u: unitLabel })}
             </p>
           </div>
           <div className="p-2 rounded-lg bg-parchment">
@@ -121,7 +153,7 @@ export function QuranTracker({ log, profile, onChange }: Props) {
               {t("quran.lifetime")}
             </p>
             <p className="text-sm font-serif font-medium text-ink">
-              {t("quran.pagesUnit", { n: totals.lifetimePages })}
+              {t("quran.count", { n: totals.lifetimeUnits, u: unitLabel })}
             </p>
           </div>
         </div>

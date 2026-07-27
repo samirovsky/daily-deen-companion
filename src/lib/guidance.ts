@@ -1,0 +1,295 @@
+// Guidance content for daily disciplines: what to recite, how, and why it
+// matters — with evidence from the Quran and authentic hadith.
+//
+// The `arabic` fields are original religious texts and are ALWAYS displayed
+// in Arabic script, whatever the UI language. `en`/`fr` are translation
+// lines that accompany (never replace) the Arabic; `translit` helps
+// non-Arabic speakers pronounce the text.
+
+export interface GuidanceItem {
+  arabic: string;
+  translit: string;
+  en: string;
+  fr: string;
+  ref: string;
+  repeat?: number;
+}
+
+export interface GuidanceEvidence {
+  arabic: string;
+  en: string;
+  fr: string;
+  ref: string;
+}
+
+export interface Guidance {
+  key: string;
+  why: GuidanceEvidence[];
+  items: GuidanceItem[];
+}
+
+const morningAdhkar: Guidance = {
+  key: "adhkar_morning",
+  why: [
+    {
+      arabic: "فَاذْكُرُونِي أَذْكُرْكُمْ وَاشْكُرُوا لِي وَلَا تَكْفُرُونِ",
+      en: "So remember Me; I will remember you. And be grateful to Me and do not deny Me.",
+      fr: "Souvenez-vous de Moi, Je Me souviendrai de vous. Remerciez-Moi et ne soyez pas ingrats.",
+      ref: "Surah Al-Baqarah 2:152",
+    },
+    {
+      arabic:
+        "مَنْ قَالَ حِينَ يُصْبِحُ وَحِينَ يُمْسِي: سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، مِائَةَ مَرَّةٍ، لَمْ يَأْتِ أَحَدٌ يَوْمَ الْقِيَامَةِ بِأَفْضَلَ مِمَّا جَاءَ بِهِ",
+      en: "Whoever says 'Glory and praise be to Allah' one hundred times morning and evening, none will come on the Day of Resurrection with anything better.",
+      fr: "Quiconque dit « Gloire et louange à Allah » cent fois matin et soir, nul ne viendra au Jour de la Résurrection avec mieux que cela.",
+      ref: "Sahih Muslim 2692",
+    },
+  ],
+  items: [
+    {
+      arabic:
+        "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+      translit:
+        "Asbahna wa asbahal-mulku lillah, walhamdu lillah, la ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamdu wa huwa 'ala kulli shay'in qadir",
+      en: "We have entered the morning and the dominion belongs to Allah. Praise be to Allah; there is no god but Allah alone, without partner. His is the dominion and the praise, and He has power over all things.",
+      fr: "Nous voici au matin et la royauté appartient à Allah. Louange à Allah ; il n'y a de divinité qu'Allah, Unique, sans associé. À Lui la royauté et la louange, et Il est capable de toute chose.",
+      ref: "Sahih Muslim 2723",
+    },
+    {
+      arabic: "اللَّهُمَّ بِكَ أَصْبَحْنَا وَبِكَ أَمْسَيْنَا وَبِكَ نَحْيَا وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ",
+      translit: "Allahumma bika asbahna wa bika amsayna wa bika nahya wa bika namutu wa ilaykan-nushur",
+      en: "O Allah, by You we enter the morning and by You we enter the evening; by You we live and by You we die, and to You is the resurrection.",
+      fr: "Ô Allah, par Toi nous voici au matin et par Toi nous voici au soir ; par Toi nous vivons et par Toi nous mourons, et vers Toi est la résurrection.",
+      ref: "Sunan at-Tirmidhi 3391",
+    },
+    {
+      arabic:
+        "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
+      translit:
+        "Allahumma anta rabbi la ilaha illa ant, khalaqtani wa ana 'abduk, wa ana 'ala 'ahdika wa wa'dika mas-tata't, a'udhu bika min sharri ma sana't, abu'u laka bini'matika 'alayya, wa abu'u bidhanbi faghfir li fa innahu la yaghfirudh-dhunuba illa ant",
+      en: "O Allah, You are my Lord; there is no god but You. You created me and I am Your servant, keeping Your covenant and promise as best I can. I seek refuge in You from the evil I have done. I acknowledge Your favor upon me and I acknowledge my sin, so forgive me — none forgives sins but You. (Sayyid al-Istighfar)",
+      fr: "Ô Allah, Tu es mon Seigneur ; il n'y a de divinité que Toi. Tu m'as créé et je suis Ton serviteur, fidèle autant que je le peux à Ton pacte et à Ta promesse. Je me réfugie auprès de Toi contre le mal que j'ai commis. Je reconnais Ton bienfait envers moi et je reconnais mon péché : pardonne-moi, car nul ne pardonne les péchés sauf Toi. (Sayyid al-Istighfar)",
+      ref: "Sahih al-Bukhari 6306",
+    },
+    {
+      arabic: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+      translit: "Subhanallahi wa bihamdih",
+      en: "Glory be to Allah and praise Him.",
+      fr: "Gloire et louange à Allah.",
+      ref: "Sahih Muslim 2692",
+      repeat: 100,
+    },
+  ],
+};
+
+const eveningAdhkar: Guidance = {
+  key: "adhkar_evening",
+  why: [
+    {
+      arabic: "وَسَبِّحْ بِحَمْدِ رَبِّكَ قَبْلَ طُلُوعِ الشَّمْسِ وَقَبْلَ الْغُرُوبِ",
+      en: "And glorify the praise of your Lord before the rising of the sun and before its setting.",
+      fr: "Et célèbre la louange de ton Seigneur avant le lever du soleil et avant son coucher.",
+      ref: "Surah Qaf 50:39",
+    },
+  ],
+  items: [
+    {
+      arabic:
+        "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+      translit:
+        "Amsayna wa amsal-mulku lillah, walhamdu lillah, la ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamdu wa huwa 'ala kulli shay'in qadir",
+      en: "We have entered the evening and the dominion belongs to Allah. Praise be to Allah; there is no god but Allah alone, without partner. His is the dominion and the praise, and He has power over all things.",
+      fr: "Nous voici au soir et la royauté appartient à Allah. Louange à Allah ; il n'y a de divinité qu'Allah, Unique, sans associé. À Lui la royauté et la louange, et Il est capable de toute chose.",
+      ref: "Sahih Muslim 2723",
+    },
+    {
+      arabic: "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",
+      translit: "A'udhu bikalimatillahit-tammati min sharri ma khalaq",
+      en: "I seek refuge in the perfect words of Allah from the evil of what He created.",
+      fr: "Je me réfugie dans les paroles parfaites d'Allah contre le mal de ce qu'Il a créé.",
+      ref: "Sahih Muslim 2708",
+      repeat: 3,
+    },
+    {
+      arabic: "قُلْ هُوَ اللَّهُ أَحَدٌ، وَقُلْ أَعُوذُ بِرَبِّ الْفَلَقِ، وَقُلْ أَعُوذُ بِرَبِّ النَّاسِ",
+      translit: "Surah Al-Ikhlas, Surah Al-Falaq, Surah An-Nas",
+      en: "Recite Surah Al-Ikhlas, Al-Falaq, and An-Nas three times each.",
+      fr: "Récitez les sourates Al-Ikhlas, Al-Falaq et An-Nas trois fois chacune.",
+      ref: "Sunan Abi Dawud 5082",
+      repeat: 3,
+    },
+  ],
+};
+
+const sleepAdhkar: Guidance = {
+  key: "adhkar_sleep",
+  why: [
+    {
+      arabic:
+        "إِذَا أَوَيْتَ إِلَى فِرَاشِكَ فَاقْرَأْ آيَةَ الْكُرْسِيِّ... لَنْ يَزَالَ عَلَيْكَ مِنَ اللَّهِ حَافِظٌ وَلَا يَقْرَبُكَ شَيْطَانٌ حَتَّى تُصْبِحَ",
+      en: "When you go to your bed, recite Ayat al-Kursi: a guardian from Allah will remain over you, and no devil will approach you until morning.",
+      fr: "Quand tu rejoins ton lit, récite Ayat al-Kursi : un gardien d'Allah restera auprès de toi et aucun démon ne t'approchera jusqu'au matin.",
+      ref: "Sahih al-Bukhari 2311",
+    },
+  ],
+  items: [
+    {
+      arabic:
+        "اللَّهُ لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ وَلَا يَئُودُهُ حِفْظُهُمَا وَهُوَ الْعَلِيُّ الْعَظِيمُ",
+      translit: "Ayat al-Kursi",
+      en: "Ayat al-Kursi — the Verse of the Throne.",
+      fr: "Ayat al-Kursi — le Verset du Trône.",
+      ref: "Surah Al-Baqarah 2:255",
+    },
+    {
+      arabic: "سُبْحَانَ اللَّهِ (٣٣) الْحَمْدُ لِلَّهِ (٣٣) اللَّهُ أَكْبَرُ (٣٤)",
+      translit: "Subhanallah ×33, Alhamdulillah ×33, Allahu Akbar ×34",
+      en: "Glory be to Allah (33), praise be to Allah (33), Allah is Greatest (34) — better for you than a servant, as the Prophet ﷺ taught Ali and Fatima.",
+      fr: "Gloire à Allah (33), louange à Allah (33), Allah est le Plus Grand (34) — meilleur pour vous qu'un serviteur, comme le Prophète ﷺ l'enseigna à Ali et Fatima.",
+      ref: "Sahih al-Bukhari 6318",
+    },
+    {
+      arabic: "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا",
+      translit: "Bismika Allahumma amutu wa ahya",
+      en: "In Your name, O Allah, I die and I live.",
+      fr: "En Ton nom, ô Allah, je meurs et je vis.",
+      ref: "Sahih al-Bukhari 6324",
+    },
+    {
+      arabic: "اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ",
+      translit: "Allahumma qini 'adhabaka yawma tab'athu 'ibadak",
+      en: "O Allah, protect me from Your punishment on the Day You resurrect Your servants.",
+      fr: "Ô Allah, protège-moi de Ton châtiment le Jour où Tu ressusciteras Tes serviteurs.",
+      ref: "Sunan Abi Dawud 5045",
+      repeat: 3,
+    },
+  ],
+};
+
+const istighfar: Guidance = {
+  key: "istighfar",
+  why: [
+    {
+      arabic:
+        "فَقُلْتُ اسْتَغْفِرُوا رَبَّكُمْ إِنَّهُ كَانَ غَفَّارًا • يُرْسِلِ السَّمَاءَ عَلَيْكُمْ مِدْرَارًا • وَيُمْدِدْكُمْ بِأَمْوَالٍ وَبَنِينَ وَيَجْعَلْ لَكُمْ جَنَّاتٍ وَيَجْعَلْ لَكُمْ أَنْهَارًا",
+      en: "Seek forgiveness of your Lord — indeed, He is ever a Forgiver. He will send rain upon you in abundance, and give you increase in wealth and children, and provide for you gardens and rivers.",
+      fr: "Implorez le pardon de votre Seigneur — Il est certes Grand Pardonneur. Il vous enverra du ciel une pluie abondante, vous accordera biens et enfants, et vous donnera jardins et rivières.",
+      ref: "Surah Nuh 71:10-12",
+    },
+    {
+      arabic: "وَاللَّهِ إِنِّي لَأَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ فِي الْيَوْمِ أَكْثَرَ مِنْ سَبْعِينَ مَرَّةً",
+      en: "By Allah, I seek Allah's forgiveness and turn to Him more than seventy times a day. — the Prophet ﷺ",
+      fr: "Par Allah, je demande pardon à Allah et me repens à Lui plus de soixante-dix fois par jour. — le Prophète ﷺ",
+      ref: "Sahih al-Bukhari 6307",
+    },
+  ],
+  items: [
+    {
+      arabic: "أَسْتَغْفِرُ اللَّهَ",
+      translit: "Astaghfirullah",
+      en: "I seek the forgiveness of Allah.",
+      fr: "Je demande pardon à Allah.",
+      ref: "Sahih Muslim 2702",
+      repeat: 100,
+    },
+    {
+      arabic: "أَسْتَغْفِرُ اللَّهَ الَّذِي لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ",
+      translit: "Astaghfirullahal-ladhi la ilaha illa huwal-hayyul-qayyumu wa atubu ilayh",
+      en: "I seek the forgiveness of Allah, besides whom there is no god, the Ever-Living, the Sustainer, and I repent to Him.",
+      fr: "Je demande pardon à Allah, en dehors de qui il n'y a pas de divinité, le Vivant, Celui qui subsiste par Lui-même, et je me repens à Lui.",
+      ref: "Sunan Abi Dawud 1517",
+    },
+  ],
+};
+
+const salawat: Guidance = {
+  key: "salawat",
+  why: [
+    {
+      arabic: "إِنَّ اللَّهَ وَمَلَائِكَتَهُ يُصَلُّونَ عَلَى النَّبِيِّ يَا أَيُّهَا الَّذِينَ آمَنُوا صَلُّوا عَلَيْهِ وَسَلِّمُوا تَسْلِيمًا",
+      en: "Indeed, Allah and His angels send blessings upon the Prophet. O you who believe, send blessings upon him and greet him with peace.",
+      fr: "Certes, Allah et Ses anges prient sur le Prophète. Ô vous qui croyez, priez sur lui et adressez-lui vos salutations.",
+      ref: "Surah Al-Ahzab 33:56",
+    },
+    {
+      arabic: "مَنْ صَلَّى عَلَيَّ صَلَاةً صَلَّى اللَّهُ عَلَيْهِ بِهَا عَشْرًا",
+      en: "Whoever sends one blessing upon me, Allah sends ten upon him.",
+      fr: "Quiconque prie une fois sur moi, Allah prie dix fois sur lui.",
+      ref: "Sahih Muslim 408",
+    },
+  ],
+  items: [
+    {
+      arabic:
+        "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ",
+      translit:
+        "Allahumma salli 'ala Muhammadin wa 'ala ali Muhammad, kama sallayta 'ala Ibrahima wa 'ala ali Ibrahim, innaka Hamidun Majid. Allahumma barik 'ala Muhammadin wa 'ala ali Muhammad, kama barakta 'ala Ibrahima wa 'ala ali Ibrahim, innaka Hamidun Majid",
+      en: "O Allah, send Your blessings upon Muhammad and the family of Muhammad as You sent blessings upon Ibrahim and the family of Ibrahim; You are Praiseworthy, Glorious. O Allah, bless Muhammad and the family of Muhammad as You blessed Ibrahim and the family of Ibrahim; You are Praiseworthy, Glorious. (As-Salat al-Ibrahimiyya)",
+      fr: "Ô Allah, prie sur Muhammad et sur la famille de Muhammad comme Tu as prié sur Ibrahim et sur la famille d'Ibrahim ; Tu es Digne de louange et de gloire. Ô Allah, bénis Muhammad et la famille de Muhammad comme Tu as béni Ibrahim et la famille d'Ibrahim ; Tu es Digne de louange et de gloire. (As-Salat al-Ibrahimiyya)",
+      ref: "Sahih al-Bukhari 3370",
+    },
+    {
+      arabic: "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ",
+      translit: "Allahumma salli wa sallim 'ala nabiyyina Muhammad",
+      en: "O Allah, send blessings and peace upon our Prophet Muhammad. (short form)",
+      fr: "Ô Allah, prie sur notre Prophète Muhammad et salue-le. (forme courte)",
+      ref: "",
+    },
+  ],
+};
+
+const surahKahf: Guidance = {
+  key: "surah_18",
+  why: [
+    {
+      arabic: "مَنْ قَرَأَ سُورَةَ الْكَهْفِ فِي يَوْمِ الْجُمُعَةِ أَضَاءَ لَهُ مِنَ النُّورِ مَا بَيْنَ الْجُمُعَتَيْنِ",
+      en: "Whoever recites Surah Al-Kahf on Friday, a light shines for him between the two Fridays.",
+      fr: "Quiconque récite la sourate Al-Kahf le vendredi, une lumière brille pour lui entre les deux vendredis.",
+      ref: "Al-Hakim, authenticated by al-Albani (Sahih al-Jami' 6470)",
+    },
+  ],
+  items: [],
+};
+
+const surahMulk: Guidance = {
+  key: "surah_67",
+  why: [
+    {
+      arabic: "سُورَةٌ مِنَ الْقُرْآنِ ثَلَاثُونَ آيَةً شَفَعَتْ لِرَجُلٍ حَتَّى غُفِرَ لَهُ، وَهِيَ سُورَةُ تَبَارَكَ الَّذِي بِيَدِهِ الْمُلْكُ",
+      en: "A surah of thirty verses interceded for a man until he was forgiven: Surah Tabarak (Al-Mulk).",
+      fr: "Une sourate de trente versets a intercédé pour un homme jusqu'à ce qu'il soit pardonné : la sourate Tabarak (Al-Mulk).",
+      ref: "Sunan at-Tirmidhi 2891",
+    },
+  ],
+  items: [],
+};
+
+const surahGeneric: Guidance = {
+  key: "surah_generic",
+  why: [
+    {
+      arabic: "اقْرَءُوا الْقُرْآنَ فَإِنَّهُ يَأْتِي يَوْمَ الْقِيَامَةِ شَفِيعًا لِأَصْحَابِهِ",
+      en: "Recite the Quran, for it will come on the Day of Resurrection as an intercessor for its companions.",
+      fr: "Récitez le Coran, car il viendra au Jour de la Résurrection comme intercesseur pour ses compagnons.",
+      ref: "Sahih Muslim 804",
+    },
+  ],
+  items: [],
+};
+
+const ALL: Guidance[] = [
+  morningAdhkar,
+  eveningAdhkar,
+  sleepAdhkar,
+  istighfar,
+  salawat,
+  surahKahf,
+  surahMulk,
+  surahGeneric,
+];
+
+const byKey = new Map(ALL.map((g) => [g.key, g]));
+
+export function guidanceFor(key: string): Guidance | undefined {
+  return byKey.get(key);
+}

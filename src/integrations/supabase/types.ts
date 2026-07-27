@@ -47,13 +47,17 @@ export type Database = {
           city: string | null
           created_at: string
           display_name: string | null
+          enabled_tasks: Json | null
           id: string
           language: string | null
           latitude: number | null
           longitude: number | null
           madhab: string | null
           notifications_enabled: boolean | null
+          practice_preset: string | null
           quran_goal_days: number | null
+          quran_unit: string | null
+          surah_goals: Json | null
           updated_at: string
         }
         Insert: {
@@ -61,13 +65,17 @@ export type Database = {
           city?: string | null
           created_at?: string
           display_name?: string | null
+          enabled_tasks?: Json | null
           id: string
           language?: string | null
           latitude?: number | null
           longitude?: number | null
           madhab?: string | null
           notifications_enabled?: boolean | null
+          practice_preset?: string | null
           quran_goal_days?: number | null
+          quran_unit?: string | null
+          surah_goals?: Json | null
           updated_at?: string
         }
         Update: {
@@ -75,13 +83,17 @@ export type Database = {
           city?: string | null
           created_at?: string
           display_name?: string | null
+          enabled_tasks?: Json | null
           id?: string
           language?: string | null
           latitude?: number | null
           longitude?: number | null
           madhab?: string | null
           notifications_enabled?: boolean | null
+          practice_preset?: string | null
           quran_goal_days?: number | null
+          quran_unit?: string | null
+          surah_goals?: Json | null
           updated_at?: string
         }
         Relationships: []

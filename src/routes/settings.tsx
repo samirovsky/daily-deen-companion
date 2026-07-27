@@ -1,13 +1,38 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { BottomNav } from "@/components/BottomNav";
-import { loadProfile, saveProfile, type Profile } from "@/lib/storage";
+import {
+  loadProfile,
+  saveProfile,
+  type PracticePreset,
+  type Profile,
+  type SurahGoal,
+} from "@/lib/storage";
 import { CALC_METHODS } from "@/lib/prayer-times";
 import { supabase } from "@/integrations/supabase/client";
 import { requestNotificationPermission, scheduleAll, canNotify } from "@/lib/notifications";
 import { LANGS, useI18n, type Lang } from "@/lib/i18n";
-import { MapPin, Bell, Globe, LogOut, LogIn, Check } from "lucide-react";
+import { PRESETS, applyPreset } from "@/lib/presets";
+import { SURAHS, surahByNumber, type QuranUnit } from "@/lib/quran-data";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { MapPin, Bell, Globe, LogOut, LogIn, Check, BookOpen, Sparkles, X } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
+
+const QURAN_UNITS: QuranUnit[] = ["juz", "ayat", "surah"];
+
+// A fixed week starting on a known Sunday, for localized weekday names.
+function weekdayName(day: number, locale: string): string {
+  return new Date(2026, 0, 4 + day).toLocaleDateString(locale, { weekday: "long" });
+}
 
 export const Route = createFileRoute("/settings")({
   head: () => ({
@@ -22,10 +47,14 @@ export const Route = createFileRoute("/settings")({
 });
 
 function SettingsPage() {
-  const { t, lang, setLang } = useI18n();
+  const { t, lang, locale, setLang } = useI18n();
   const [profile, setProfile] = useState<Profile>(() => loadProfile());
   const [session, setSession] = useState<Session | null>(null);
   const [notifStatus, setNotifStatus] = useState<string>("");
+  const [pendingPreset, setPendingPreset] = useState<PracticePreset | null>(null);
+  const [goalSurah, setGoalSurah] = useState<number>(67);
+  const [goalCadence, setGoalCadence] = useState<"daily" | "weekly">("daily");
+  const [goalWeekday, setGoalWeekday] = useState<number>(5);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
@@ -65,6 +94,31 @@ function SettingsPage() {
     }
   };
 
+  const addSurahGoal = () => {
+    const goals = profile.surahGoals ?? [];
+    if (goals.some((g) => g.surah === goalSurah && g.cadence === goalCadence)) return;
+    const goal: SurahGoal = {
+      surah: goalSurah,
+      cadence: goalCadence,
+      ...(goalCadence === "weekly" ? { weekday: goalWeekday } : {}),
+    };
+    update({ surahGoals: [...goals, goal] });
+  };
+
+  const removeSurahGoal = (i: number) => {
+    const goals = [...(profile.surahGoals ?? [])];
+    goals.splice(i, 1);
+    update({ surahGoals: goals });
+  };
+
+  const confirmPreset = () => {
+    if (!pendingPreset) return;
+    const next = applyPreset(profile, pendingPreset);
+    setProfile(next);
+    saveProfile(next);
+    setPendingPreset(null);
+  };
+
   return (
     <div className="min-h-screen bg-background geometric-pattern pb-24">
       <header className="pt-10 pb-6 px-6 max-w-md mx-auto">
@@ -90,6 +144,43 @@ function SettingsPage() {
                 {l.label}
               </button>
             ))}
+          </div>
+        </Section>
+
+        <Section title={t("settings.preset")} icon={<Sparkles className="size-4" />}>
+          <div className="space-y-2">
+            <p className="text-xs text-zinc-500">{t("preset.desc")}</p>
+            {PRESETS.map((p) => {
+              const current = profile.practicePreset === p.key;
+              return (
+                <div
+                  key={p.key}
+                  className={`flex items-center gap-3 p-3 rounded-lg border ${
+                    current ? "border-gold/40 bg-gold/5" : "border-zinc-200 bg-white"
+                  }`}
+                >
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-ink">
+                      {t(`preset.${p.key}`)}
+                      {current && (
+                        <span className="ml-2 text-[9px] uppercase tracking-wider text-gold font-bold align-middle">
+                          {t("preset.current")}
+                        </span>
+                      )}
+                    </p>
+                    <p className="text-[11px] text-zinc-500">{t(`preset.${p.key}Desc`)}</p>
+                  </div>
+                  {!current && (
+                    <button
+                      onClick={() => setPendingPreset(p.key)}
+                      className="shrink-0 h-8 px-3 rounded-lg bg-ink text-sand text-xs font-medium"
+                    >
+                      {t("preset.apply")}
+                    </button>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </Section>
 
@@ -151,19 +242,115 @@ function SettingsPage() {
           </div>
         </Section>
 
-        <Section title={t("settings.quranGoal")}>
-          <Field label={t("settings.completeIn")}>
-            <div className="flex items-center gap-2">
-              <input
-                type="number"
-                min={1}
-                value={profile.quranGoalDays}
-                onChange={(e) => update({ quranGoalDays: Math.max(1, Number(e.target.value) || 60) })}
-                className="w-24 h-10 rounded-lg border border-zinc-200 bg-white px-3 text-sm"
-              />
-              <span className="text-sm text-zinc-500">{t("settings.days")}</span>
-            </div>
-          </Field>
+        <Section title={t("settings.quranGoal")} icon={<BookOpen className="size-4" />}>
+          <div className="space-y-4">
+            <Field label={t("settings.quranUnit")}>
+              <div className="grid grid-cols-3 gap-2">
+                {QURAN_UNITS.map((u) => (
+                  <button
+                    key={u}
+                    onClick={() => update({ quranUnit: u })}
+                    className={`h-10 rounded-lg text-sm font-medium ${
+                      (profile.quranUnit ?? "juz") === u
+                        ? "bg-ink text-sand"
+                        : "bg-white border border-zinc-200 text-zinc-600"
+                    }`}
+                  >
+                    {t(`unit.${u}`)}
+                  </button>
+                ))}
+              </div>
+            </Field>
+            <Field label={t("settings.completeIn")}>
+              <div className="flex items-center gap-2">
+                <input
+                  type="number"
+                  min={1}
+                  value={profile.quranGoalDays}
+                  onChange={(e) => update({ quranGoalDays: Math.max(1, Number(e.target.value) || 60) })}
+                  className="w-24 h-10 rounded-lg border border-zinc-200 bg-white px-3 text-sm"
+                />
+                <span className="text-sm text-zinc-500">{t("settings.days")}</span>
+              </div>
+            </Field>
+
+            <Field label={t("settings.surahGoals")}>
+              <div className="space-y-2">
+                {(profile.surahGoals ?? []).map((g, i) => {
+                  const info = surahByNumber(g.surah);
+                  if (!info) return null;
+                  return (
+                    <div
+                      key={`${g.surah}-${g.cadence}-${i}`}
+                      className="flex items-center gap-2 p-2.5 rounded-lg bg-white border border-zinc-200"
+                    >
+                      <span className="font-arabic text-ink">{info.arabic}</span>
+                      {lang !== "ar" && (
+                        <span className="text-xs text-zinc-500">{info.translit}</span>
+                      )}
+                      <span className="flex-1 text-right rtl:text-left text-[11px] text-zinc-500">
+                        {g.cadence === "daily"
+                          ? t("settings.everyDay")
+                          : t("settings.everyWeekOn", { day: weekdayName(g.weekday ?? 5, locale) })}
+                      </span>
+                      <button
+                        onClick={() => removeSurahGoal(i)}
+                        aria-label={t("settings.removeGoal")}
+                        className="size-6 rounded-full text-zinc-400 hover:text-destructive flex items-center justify-center"
+                      >
+                        <X className="size-3.5" />
+                      </button>
+                    </div>
+                  );
+                })}
+
+                <div className="p-3 rounded-lg bg-parchment space-y-2">
+                  <select
+                    value={goalSurah}
+                    onChange={(e) => setGoalSurah(Number(e.target.value))}
+                    className="w-full h-10 rounded-lg border border-zinc-200 bg-white px-3 text-sm"
+                  >
+                    {SURAHS.map((s) => (
+                      <option key={s.n} value={s.n}>
+                        {s.n}. {lang === "ar" ? s.arabic : `${s.translit} — ${s.arabic}`}
+                      </option>
+                    ))}
+                  </select>
+                  <div className="grid grid-cols-2 gap-2">
+                    <select
+                      value={goalCadence}
+                      onChange={(e) => setGoalCadence(e.target.value as "daily" | "weekly")}
+                      className="h-10 rounded-lg border border-zinc-200 bg-white px-3 text-sm"
+                    >
+                      <option value="daily">{t("settings.everyDay")}</option>
+                      <option value="weekly">{t("settings.weekly")}</option>
+                    </select>
+                    {goalCadence === "weekly" ? (
+                      <select
+                        value={goalWeekday}
+                        onChange={(e) => setGoalWeekday(Number(e.target.value))}
+                        className="h-10 rounded-lg border border-zinc-200 bg-white px-3 text-sm"
+                      >
+                        {[0, 1, 2, 3, 4, 5, 6].map((d) => (
+                          <option key={d} value={d}>
+                            {weekdayName(d, locale)}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <span />
+                    )}
+                  </div>
+                  <button
+                    onClick={addSurahGoal}
+                    className="w-full h-9 rounded-lg bg-ink text-sand text-sm font-medium"
+                  >
+                    {t("settings.addGoal")}
+                  </button>
+                </div>
+              </div>
+            </Field>
+          </div>
         </Section>
 
         <Section title={t("settings.notifications")} icon={<Bell className="size-4" />}>
@@ -213,6 +400,21 @@ function SettingsPage() {
           )}
         </Section>
       </main>
+
+      <AlertDialog open={pendingPreset != null} onOpenChange={(o) => !o && setPendingPreset(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {pendingPreset ? t("preset.confirmTitle", { name: t(`preset.${pendingPreset}`) }) : ""}
+            </AlertDialogTitle>
+            <AlertDialogDescription>{t("preset.confirmBody")}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("preset.cancel")}</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmPreset}>{t("preset.apply")}</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <BottomNav />
     </div>
