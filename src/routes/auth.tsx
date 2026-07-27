@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
+import { useI18n } from "@/lib/i18n";
 import { Moon } from "lucide-react";
 
 export const Route = createFileRoute("/auth")({
@@ -17,6 +18,7 @@ export const Route = createFileRoute("/auth")({
 });
 
 function AuthPage() {
+  const { t } = useI18n();
   const nav = useNavigate();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
@@ -48,7 +50,7 @@ function AuthPage() {
       }
       nav({ to: "/" });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      setError(err instanceof Error ? err.message : t("auth.genericError"));
     } finally {
       setBusy(false);
     }
@@ -60,7 +62,7 @@ function AuthPage() {
       redirect_uri: window.location.origin,
     });
     if (result.error) {
-      setError(result.error.message ?? "Google sign-in failed");
+      setError(result.error.message ?? t("auth.googleError"));
       return;
     }
     if (result.redirected) return;
@@ -77,12 +79,10 @@ function AuthPage() {
       <div className="w-full max-w-sm card-surface p-6 space-y-5">
         <div>
           <h1 className="text-xl font-serif font-medium text-ink">
-            {mode === "signin" ? "Welcome back" : "Begin your journey"}
+            {mode === "signin" ? t("auth.welcomeBack") : t("auth.begin")}
           </h1>
           <p className="text-xs text-zinc-500 mt-1">
-            {mode === "signin"
-              ? "Sign in to sync your practice across devices."
-              : "Create an account to keep your progress safe."}
+            {mode === "signin" ? t("auth.signinDesc") : t("auth.signupDesc")}
           </p>
         </div>
 
@@ -96,19 +96,19 @@ function AuthPage() {
             <path fill="#FBBC05" d="M5.84 14.09A6.98 6.98 0 015.44 12c0-.72.13-1.43.36-2.09V7.07H2.18A11 11 0 001 12c0 1.77.42 3.45 1.18 4.93l3.66-2.84z"/>
             <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"/>
           </svg>
-          Continue with Google
+          {t("auth.google")}
         </button>
 
         <div className="flex items-center gap-3">
           <div className="h-px bg-zinc-200 flex-1" />
-          <span className="text-[10px] uppercase tracking-widest text-zinc-400">or</span>
+          <span className="text-[10px] uppercase tracking-widest text-zinc-400">{t("auth.or")}</span>
           <div className="h-px bg-zinc-200 flex-1" />
         </div>
 
         <form onSubmit={submit} className="space-y-3">
           <label className="block space-y-1.5">
             <span className="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold">
-              Email
+              {t("auth.email")}
             </span>
             <input
               type="email"
@@ -120,7 +120,7 @@ function AuthPage() {
           </label>
           <label className="block space-y-1.5">
             <span className="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold">
-              Password
+              {t("auth.password")}
             </span>
             <input
               type="password"
@@ -137,7 +137,7 @@ function AuthPage() {
             disabled={busy}
             className="w-full h-10 rounded-lg bg-ink text-sand text-sm font-medium disabled:opacity-50"
           >
-            {busy ? "…" : mode === "signin" ? "Sign in" : "Create account"}
+            {busy ? "…" : mode === "signin" ? t("auth.signIn") : t("auth.createAccount")}
           </button>
         </form>
 
@@ -146,14 +146,12 @@ function AuthPage() {
           onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
           className="w-full text-xs text-zinc-500 hover:text-ink"
         >
-          {mode === "signin"
-            ? "New here? Create an account"
-            : "Already have an account? Sign in"}
+          {mode === "signin" ? t("auth.switchToSignup") : t("auth.switchToSignin")}
         </button>
       </div>
 
       <Link to="/" className="mt-6 text-xs text-zinc-500 hover:text-ink">
-        ← Continue without an account
+        {t("auth.continueWithout")}
       </Link>
     </div>
   );

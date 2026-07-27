@@ -1,9 +1,10 @@
 import { useMemo } from "react";
 import type { DailyLog, PrayerState } from "@/lib/storage";
 import { completionPct } from "@/lib/storage";
-import { formatTime, getPrayerTimes, nextPrayer, prayerLabel, type CalcMethodKey } from "@/lib/prayer-times";
+import { formatTime, getPrayerTimes, nextPrayer, type CalcMethodKey } from "@/lib/prayer-times";
 import type { Profile } from "@/lib/storage";
 import { isRamadan } from "@/lib/hijri";
+import { useI18n } from "@/lib/i18n";
 import { Check } from "lucide-react";
 
 interface Props {
@@ -16,6 +17,7 @@ interface Props {
 const PRAYERS = ["fajr", "dhuhr", "asr", "maghrib", "isha"] as const;
 
 export function PrayerMatrix({ log, date, profile, onChange }: Props) {
+  const { t, locale } = useI18n();
   const times = useMemo(() => {
     if (profile.latitude == null || profile.longitude == null) return null;
     return getPrayerTimes(
@@ -40,6 +42,11 @@ export function PrayerMatrix({ log, date, profile, onChange }: Props) {
     onChange({ ...log, prayers: { ...log.prayers, [key]: !log.prayers[key] } });
   };
 
+  const formatMins = (m: number): string => {
+    if (m < 60) return t("time.min", { n: m });
+    return t("time.hm", { h: Math.floor(m / 60), m: m % 60 });
+  };
+
   const circumference = 2 * Math.PI * 20;
   const offset = circumference - (pct / 100) * circumference;
 
@@ -50,20 +57,25 @@ export function PrayerMatrix({ log, date, profile, onChange }: Props) {
           <div className="flex justify-between items-center">
             <div>
               <span className="text-[10px] uppercase tracking-widest opacity-60 block mb-0.5">
-                Upcoming Prayer
+                {t("prayer.upcoming")}
               </span>
               <span className="text-lg font-serif font-medium">
-                {prayerLabel(upcoming.key)} in {formatMins(upcoming.minutesUntil)}
+                {t("prayer.in", {
+                  name: t(`prayers.${String(upcoming.key)}`),
+                  time: formatMins(upcoming.minutesUntil),
+                })}
               </span>
             </div>
-            <span className="text-sm opacity-80">{formatTime(upcoming.at)}</span>
+            <span className="text-sm opacity-80">{formatTime(upcoming.at, locale)}</span>
           </div>
         </div>
       )}
 
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-ink tracking-tight">Prayer Consistency</h2>
-        <span className="text-xs font-medium text-gold">{pct}% Complete</span>
+        <h2 className="text-sm font-semibold text-ink tracking-tight">
+          {t("prayer.consistency")}
+        </h2>
+        <span className="text-xs font-medium text-gold">{t("prayer.complete", { pct })}</span>
       </div>
 
       <div className="card-surface p-4 flex items-center gap-4">
@@ -97,12 +109,12 @@ export function PrayerMatrix({ log, date, profile, onChange }: Props) {
                   e.preventDefault();
                   toggle(k, "sunnah");
                 }}
-                title="Tap: Farz  •  Long-press/Right-click: Sunnah"
-                className={`h-9 rounded-full text-[11px] font-medium capitalize transition-colors relative ${
+                title={t("prayer.hint")}
+                className={`h-9 rounded-full text-[11px] font-medium transition-colors relative ${
                   done ? "bg-ink text-sand" : "border border-zinc-200 text-zinc-400 hover:text-ink"
                 }`}
               >
-                {k}
+                {t(`prayers.${k}`)}
                 {st.sunnah && (
                   <span className="absolute -top-1 -right-1 size-2 rounded-full bg-gold" />
                 )}
@@ -115,12 +127,12 @@ export function PrayerMatrix({ log, date, profile, onChange }: Props) {
       <div className="grid grid-cols-4 gap-2">
         {(
           [
-            { k: "duha", label: "Duha" },
-            { k: "witr", label: "Witr" },
-            { k: "tahajjud", label: "Tahajjud" },
-            ...(ramadan ? [{ k: "taraweeh" as const, label: "Taraweeh" }] : []),
+            { k: "duha" },
+            { k: "witr" },
+            { k: "tahajjud" },
+            ...(ramadan ? [{ k: "taraweeh" as const }] : []),
           ] as const
-        ).map(({ k, label }) => {
+        ).map(({ k }) => {
           const on = log.prayers[k];
           return (
             <button
@@ -133,18 +145,11 @@ export function PrayerMatrix({ log, date, profile, onChange }: Props) {
               }`}
             >
               {on ? <Check className="size-3.5" /> : <span className="size-3.5 rounded-full border border-current opacity-40" />}
-              {label}
+              {t(`prayers.${k}`)}
             </button>
           );
         })}
       </div>
     </section>
   );
-}
-
-function formatMins(m: number): string {
-  if (m < 60) return `${m} min`;
-  const h = Math.floor(m / 60);
-  const min = m % 60;
-  return `${h}h ${min}m`;
 }

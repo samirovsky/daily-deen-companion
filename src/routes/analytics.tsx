@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { BottomNav } from "@/components/BottomNav";
 import { computeStreak, isProductiveDay, loadAllLogs } from "@/lib/storage";
 import { addDays, dateKey } from "@/lib/hijri";
+import { useI18n } from "@/lib/i18n";
 import { Flame, TrendingUp, BookOpen, CheckCircle2 } from "lucide-react";
 
 export const Route = createFileRoute("/analytics")({
@@ -18,6 +19,7 @@ export const Route = createFileRoute("/analytics")({
 });
 
 function AnalyticsPage() {
+  const { t } = useI18n();
   const stats = useMemo(() => {
     const all = loadAllLogs();
     const map = new Map(all.map((l) => [l.date, l]));
@@ -75,29 +77,29 @@ function AnalyticsPage() {
   return (
     <div className="min-h-screen bg-background geometric-pattern pb-24">
       <header className="pt-10 pb-6 px-6 max-w-md mx-auto">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gold">Analytics</p>
-        <h1 className="text-2xl font-serif font-medium text-ink mt-1">
-          Your journey, in view
-        </h1>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gold">
+          {t("analytics.header")}
+        </p>
+        <h1 className="text-2xl font-serif font-medium text-ink mt-1">{t("analytics.title")}</h1>
       </header>
 
       <main className="max-w-md mx-auto px-6 space-y-6">
         <div className="grid grid-cols-2 gap-3">
-          <StatCard icon={<Flame className="size-4" />} label="Current streak" value={stats.streak} suffix="days" />
-          <StatCard icon={<TrendingUp className="size-4" />} label="Longest streak" value={stats.longest} suffix="days" />
-          <StatCard icon={<BookOpen className="size-4" />} label="Pages (30d)" value={stats.monthPages} />
-          <StatCard icon={<CheckCircle2 className="size-4" />} label="Productive days" value={stats.productive} />
+          <StatCard icon={<Flame className="size-4" />} label={t("analytics.currentStreak")} value={stats.streak} suffix={t("analytics.daysSuffix")} />
+          <StatCard icon={<TrendingUp className="size-4" />} label={t("analytics.longestStreak")} value={stats.longest} suffix={t("analytics.daysSuffix")} />
+          <StatCard icon={<BookOpen className="size-4" />} label={t("analytics.pages30")} value={stats.monthPages} />
+          <StatCard icon={<CheckCircle2 className="size-4" />} label={t("analytics.productiveDays")} value={stats.productive} />
         </div>
 
         <section className="card-surface p-5">
           <div className="flex justify-between items-center mb-4">
-            <h2 className="text-sm font-semibold text-ink">Last 12 weeks</h2>
+            <h2 className="text-sm font-semibold text-ink">{t("analytics.last12")}</h2>
             <div className="flex items-center gap-1">
-              <span className="text-[10px] text-zinc-400 mr-1">less</span>
+              <span className="text-[10px] text-zinc-400 mr-1">{t("analytics.less")}</span>
               {[0, 1, 2, 3, 4].map((l) => (
                 <span key={l} className={`size-2 rounded-sm ${levelBg(l)}`} />
               ))}
-              <span className="text-[10px] text-zinc-400 ml-1">more</span>
+              <span className="text-[10px] text-zinc-400 ml-1">{t("analytics.more")}</span>
             </div>
           </div>
           <div className="grid grid-cols-12 gap-1">
@@ -112,14 +114,14 @@ function AnalyticsPage() {
         </section>
 
         <section className="card-surface p-5">
-          <h2 className="text-sm font-semibold text-ink mb-4">Prayer consistency (30d)</h2>
+          <h2 className="text-sm font-semibold text-ink mb-4">{t("analytics.prayer30")}</h2>
           <div className="space-y-3">
             {(["fajr", "dhuhr", "asr", "maghrib", "isha"] as const).map((k) => {
               const pct = stats.daysWithData ? Math.round((stats.prayerCounts[k] / stats.daysWithData) * 100) : 0;
               return (
                 <div key={k}>
                   <div className="flex justify-between text-xs mb-1">
-                    <span className="capitalize font-medium text-ink">{k}</span>
+                    <span className="font-medium text-ink">{t(`prayers.${k}`)}</span>
                     <span className="text-zinc-500 tabular-nums">{pct}%</span>
                   </div>
                   <div className="h-1.5 bg-zinc-100 rounded-full overflow-hidden">

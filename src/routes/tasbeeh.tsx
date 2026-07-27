@@ -5,6 +5,7 @@ import { BottomNav } from "@/components/BottomNav";
 import { TASBEEH_PRESETS } from "@/lib/content";
 import { loadLog, saveLog } from "@/lib/storage";
 import { dateKey } from "@/lib/hijri";
+import { useI18n } from "@/lib/i18n";
 import { RotateCcw } from "lucide-react";
 
 const searchSchema = z.object({ preset: z.string().optional() });
@@ -23,6 +24,7 @@ export const Route = createFileRoute("/tasbeeh")({
 });
 
 function TasbeehPage() {
+  const { t, lang } = useI18n();
   const { preset } = Route.useSearch();
   const initial = useMemo(
     () => TASBEEH_PRESETS.find((p) => p.key === preset) ?? TASBEEH_PRESETS[0],
@@ -66,9 +68,9 @@ function TasbeehPage() {
     <div className="min-h-screen bg-background geometric-pattern pb-24 flex flex-col">
       <header className="pt-10 pb-4 px-6 max-w-md mx-auto w-full">
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gold">
-          Digital Tasbeeh
+          {t("tasbeeh.header")}
         </p>
-        <h1 className="text-2xl font-serif font-medium text-ink mt-1">Count with intention</h1>
+        <h1 className="text-2xl font-serif font-medium text-ink mt-1">{t("tasbeeh.title")}</h1>
       </header>
 
       <main className="max-w-md mx-auto px-6 w-full flex-1 flex flex-col gap-6">
@@ -87,7 +89,7 @@ function TasbeehPage() {
                   : "border border-zinc-200 text-zinc-500 hover:text-ink"
               }`}
             >
-              {p.label}
+              {lang === "ar" ? p.arabic : p.label}
             </button>
           ))}
         </div>
@@ -129,11 +131,11 @@ function TasbeehPage() {
           <div className="text-center">
             <p className="text-6xl font-serif text-sand tabular-nums">{count}</p>
             <p className="text-[11px] uppercase tracking-[0.2em] text-gold mt-2">
-              of {current.target}
+              {t("tasbeeh.of", { n: current.target })}
             </p>
           </div>
           <p className="text-[10px] uppercase tracking-widest text-white/40">
-            Tap anywhere to count
+            {t("tasbeeh.tap")}
           </p>
         </button>
 
@@ -142,7 +144,7 @@ function TasbeehPage() {
           className="self-center flex items-center gap-2 text-xs text-zinc-500 hover:text-ink py-2"
         >
           <RotateCcw className="size-3.5" />
-          Reset
+          {t("tasbeeh.reset")}
         </button>
       </main>
 

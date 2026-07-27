@@ -10,6 +10,7 @@ import { BottomNav } from "@/components/BottomNav";
 import { loadLog, loadProfile, saveLog, type DailyLog, type Profile } from "@/lib/storage";
 import { dateKey, daysUntilNextRamadan, isRamadan } from "@/lib/hijri";
 import { scheduleAll } from "@/lib/notifications";
+import { useI18n } from "@/lib/i18n";
 import { Link } from "@tanstack/react-router";
 import { MapPin } from "lucide-react";
 
@@ -33,6 +34,7 @@ export const Route = createFileRoute("/")({
 });
 
 function TodayPage() {
+  const { t } = useI18n();
   const [date] = useState(() => new Date());
   const [log, setLog] = useState<DailyLog>(() => loadLog(dateKey(new Date())));
   const [profile, setProfile] = useState<Profile>(() => loadProfile());
@@ -69,10 +71,10 @@ function TodayPage() {
               <MapPin className="size-4 text-gold" />
             </div>
             <div className="flex-1">
-              <p className="text-sm font-medium text-ink">Set your location</p>
-              <p className="text-xs text-zinc-500">To show accurate prayer times</p>
+              <p className="text-sm font-medium text-ink">{t("location.title")}</p>
+              <p className="text-xs text-zinc-500">{t("location.subtitle")}</p>
             </div>
-            <span className="text-xs text-gold font-medium">Set →</span>
+            <span className="text-xs text-gold font-medium">{t("location.set")}</span>
           </Link>
         )}
 
@@ -89,10 +91,12 @@ function TodayPage() {
             </div>
             <div>
               <p className="text-xs font-bold uppercase tracking-wide text-gold">
-                Ramadan Countdown
+                {t("ramadan.countdown")}
               </p>
               <p className="text-sm text-ink">
-                {untilRamadan} day{untilRamadan === 1 ? "" : "s"} until Ramadan
+                {untilRamadan === 1
+                  ? t("ramadan.until_one")
+                  : t("ramadan.until", { n: untilRamadan })}
               </p>
             </div>
           </div>

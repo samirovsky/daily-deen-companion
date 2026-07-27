@@ -16,6 +16,26 @@ export const HIJRI_MONTHS = [
   "Dhul Hijjah",
 ];
 
+// Original Arabic month names — used when the UI language is Arabic.
+export const HIJRI_MONTHS_AR = [
+  "محرم",
+  "صفر",
+  "ربيع الأول",
+  "ربيع الآخر",
+  "جمادى الأولى",
+  "جمادى الآخرة",
+  "رجب",
+  "شعبان",
+  "رمضان",
+  "شوال",
+  "ذو القعدة",
+  "ذو الحجة",
+];
+
+export function hijriMonthName(month: number, lang: "en" | "fr" | "ar" = "en"): string {
+  return lang === "ar" ? HIJRI_MONTHS_AR[month - 1] : HIJRI_MONTHS[month - 1];
+}
+
 export interface HijriDate {
   day: number;
   month: number; // 1-12
@@ -56,15 +76,16 @@ export function isWhiteDay(d: Date): boolean {
   return day === 13 || day === 14 || day === 15;
 }
 
-export function specialDayLabel(d: Date): string | null {
+// Returns an i18n key (special.*) so the label renders in the UI language.
+export function specialDayKey(d: Date): string | null {
   const h = gregorianToHijri(d);
-  if (h.month === 9) return "Ramadan Mubarak";
-  if (h.month === 12 && h.day === 9) return "Day of Arafah";
-  if (h.month === 12 && h.day === 10) return "Eid al-Adha";
-  if (h.month === 10 && h.day === 1) return "Eid al-Fitr";
-  if (h.month === 1 && h.day === 10) return "Day of Ashura";
-  if (h.month === 1 && h.day === 1) return "Islamic New Year";
-  if (isWhiteDay(d)) return "White Day (Ayyam al-Bid)";
+  if (h.month === 9) return "special.ramadan";
+  if (h.month === 12 && h.day === 9) return "special.arafah";
+  if (h.month === 12 && h.day === 10) return "special.eid_adha";
+  if (h.month === 10 && h.day === 1) return "special.eid_fitr";
+  if (h.month === 1 && h.day === 10) return "special.ashura";
+  if (h.month === 1 && h.day === 1) return "special.new_year";
+  if (isWhiteDay(d)) return "special.white_day";
   return null;
 }
 

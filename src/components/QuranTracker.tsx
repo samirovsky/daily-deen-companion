@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import type { DailyLog, Profile } from "@/lib/storage";
 import { loadAllLogs } from "@/lib/storage";
+import { useI18n } from "@/lib/i18n";
 import { BookOpen } from "lucide-react";
 
 interface Props {
@@ -12,6 +13,7 @@ interface Props {
 const TOTAL_PAGES = 604; // Standard Madinah mushaf
 
 export function QuranTracker({ log, profile, onChange }: Props) {
+  const { t } = useI18n();
   const [pages, setPages] = useState<string>(String(log.quran.pagesRead));
 
   const totals = useMemo(() => {
@@ -39,9 +41,9 @@ export function QuranTracker({ log, profile, onChange }: Props) {
   return (
     <section className="space-y-3">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-ink tracking-tight">Quran Journey</h2>
+        <h2 className="text-sm font-semibold text-ink tracking-tight">{t("quran.title")}</h2>
         <span className="text-xs text-zinc-500">
-          Goal: Khatm in {profile.quranGoalDays} days
+          {t("quran.goal", { n: profile.quranGoalDays })}
         </span>
       </div>
       <div className="card-surface p-5">
@@ -51,16 +53,16 @@ export function QuranTracker({ log, profile, onChange }: Props) {
               <BookOpen className="size-4 text-gold" />
             </div>
             <div>
-              <p className="text-xs text-zinc-500">Progress this khatm</p>
+              <p className="text-xs text-zinc-500">{t("quran.progress")}</p>
               <p className="text-lg font-serif font-medium text-ink">
-                {totals.currentProgressPages} / {TOTAL_PAGES} pages
+                {t("quran.pagesOf", { a: totals.currentProgressPages, b: TOTAL_PAGES })}
               </p>
             </div>
           </div>
           <div className="text-right">
             <span className="text-2xl font-serif text-gold">{totals.khatms}</span>
             <span className="text-[10px] uppercase tracking-tighter block opacity-60">
-              Khatm{totals.khatms === 1 ? "" : "s"}
+              {totals.khatms === 1 ? t("quran.khatm_one") : t("quran.khatms")}
             </span>
           </div>
         </div>
@@ -99,20 +101,28 @@ export function QuranTracker({ log, profile, onChange }: Props) {
             >
               +
             </button>
-            <span className="text-xs text-zinc-500 ml-1">pages today</span>
+            <span className="text-xs text-zinc-500 ml-1">{t("quran.pagesToday")}</span>
           </div>
           <span className="text-xs text-zinc-500 italic">
-            {remaining > 0 ? `${remaining} to daily target` : "Target met ✓"}
+            {remaining > 0 ? t("quran.toTarget", { n: remaining }) : t("quran.targetMet")}
           </span>
         </div>
         <div className="mt-4 grid grid-cols-2 gap-3 text-center">
           <div className="p-2 rounded-lg bg-parchment">
-            <p className="text-[10px] uppercase tracking-wider text-zinc-500">This month</p>
-            <p className="text-sm font-serif font-medium text-ink">{totals.monthPages} pages</p>
+            <p className="text-[10px] uppercase tracking-wider text-zinc-500">
+              {t("quran.thisMonth")}
+            </p>
+            <p className="text-sm font-serif font-medium text-ink">
+              {t("quran.pagesUnit", { n: totals.monthPages })}
+            </p>
           </div>
           <div className="p-2 rounded-lg bg-parchment">
-            <p className="text-[10px] uppercase tracking-wider text-zinc-500">Lifetime</p>
-            <p className="text-sm font-serif font-medium text-ink">{totals.lifetimePages} pages</p>
+            <p className="text-[10px] uppercase tracking-wider text-zinc-500">
+              {t("quran.lifetime")}
+            </p>
+            <p className="text-sm font-serif font-medium text-ink">
+              {t("quran.pagesUnit", { n: totals.lifetimePages })}
+            </p>
           </div>
         </div>
       </div>

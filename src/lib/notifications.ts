@@ -1,7 +1,8 @@
 // Browser notification scheduling for prayer times + daily adhkar reminders.
 // Uses in-page setTimeout scheduling (best-effort while tab is open).
-import { getPrayerTimes, formatTime, prayerLabel, type CalcMethodKey } from "./prayer-times";
+import { getPrayerTimes, formatTime, type CalcMethodKey } from "./prayer-times";
 import type { Profile } from "./storage";
+import { translate, type Lang } from "./i18n";
 
 const scheduled: number[] = [];
 
@@ -39,6 +40,9 @@ export function scheduleAll(profile: Profile) {
   if (!profile.notificationsEnabled || !canNotify()) return;
 
   const now = new Date();
+  const lang: Lang = profile.language ?? "en";
+  const t = (key: string, params?: Record<string, string | number>) =>
+    translate(lang, key, params);
 
   // Schedule today's prayer times
   if (profile.latitude != null && profile.longitude != null) {
@@ -50,11 +54,15 @@ export function scheduleAll(profile: Profile) {
       profile.madhab,
     );
     (["fajr", "dhuhr", "asr", "maghrib", "isha"] as const).forEach((k) => {
-      const t = times[k] as Date;
-      const delay = t.getTime() - now.getTime();
+      const time = times[k] as Date;
+      const delay = time.getTime() - now.getTime();
       if (delay > 0 && delay < 24 * 3600 * 1000) {
+        const name = t(`prayers.${k}`);
         const id = window.setTimeout(() => {
-          notify(`${prayerLabel(k)} time`, `It is ${formatTime(t)} — time for ${prayerLabel(k)}.`);
+          notify(
+            t("notif.prayerTitle", { name }),
+            t("notif.prayerBody", { time: formatTime(time), name }),
+          );
         }, delay);
         scheduled.push(id);
       }
@@ -62,9 +70,9 @@ export function scheduleAll(profile: Profile) {
   }
 
   // Daily adhkar reminders: morning 7am, evening 5pm, sleep 10pm
-  scheduleDaily(7, 0, () => notify("Morning Adhkar", "Begin your day with morning remembrance."));
-  scheduleDaily(17, 0, () => notify("Evening Adhkar", "Time for evening remembrance."));
-  scheduleDaily(22, 0, () => notify("Sleep Adhkar", "Recite the adhkar before sleep."));
+  scheduleDaily(7, 0, () => notify(t("notif.morningTitle"), t("notif.morningBody")));
+  scheduleDaily(17, 0, () => notify(t("notif.eveningTitle"), t("notif.eveningBody")));
+  scheduleDaily(22, 0, () => notify(t("notif.sleepTitle"), t("notif.sleepBody")));
 }
 
 function scheduleDaily(hour: number, minute: number, cb: () => void) {

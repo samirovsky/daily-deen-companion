@@ -1,10 +1,12 @@
 import { useMemo, useState } from "react";
 import { dailyContent } from "@/lib/content";
+import { useI18n } from "@/lib/i18n";
 import { Share2, Bookmark, BookmarkCheck } from "lucide-react";
 
 const BM_KEY = "companion:bookmarks";
 
 export function HadithCard({ date }: { date: Date }) {
+  const { t, lang } = useI18n();
   const content = useMemo(() => dailyContent(date), [date]);
   const [bookmarked, setBookmarked] = useState(() => {
     if (typeof window === "undefined") return false;
@@ -16,8 +18,17 @@ export function HadithCard({ date }: { date: Date }) {
     }
   });
 
+  // The Arabic original is always shown; the accompanying translation line
+  // switches between English and French (hidden in Arabic mode, where the
+  // original text speaks for itself).
+  const translation =
+    lang === "ar" ? null : lang === "fr" ? content.translation_fr : content.translation;
+
   const share = async () => {
-    const text = `"${content.translation}"\n— ${content.reference}`;
+    const text =
+      lang === "ar"
+        ? `${content.arabic}\n— ${content.reference}`
+        : `${content.arabic}\n"${translation}"\n— ${content.reference}`;
     try {
       if (navigator.share) {
         await navigator.share({ text });
@@ -45,15 +56,19 @@ export function HadithCard({ date }: { date: Date }) {
           <span className="font-arabic text-8xl select-none">﷽</span>
         </div>
         <p className="text-[10px] uppercase tracking-[0.2em] text-gold font-semibold">
-          {content.kind === "hadith" ? "Hadith of the Day" : content.kind === "verse" ? "Ayah of the Day" : "Dua of the Day"}
+          {t(`hadith.${content.kind}`)}
         </p>
         <p className="font-arabic text-2xl leading-loose text-right text-ink rtl">
           {content.arabic}
         </p>
-        <div className="w-8 h-px bg-zinc-200" />
-        <p className="text-sm text-zinc-700 leading-relaxed text-pretty italic">
-          "{content.translation}"
-        </p>
+        {translation && (
+          <>
+            <div className="w-8 h-px bg-zinc-200" />
+            <p className="text-sm text-zinc-700 leading-relaxed text-pretty italic">
+              "{translation}"
+            </p>
+          </>
+        )}
         <div className="flex items-center justify-between pt-2">
           <p className="text-[10px] font-semibold text-zinc-400 uppercase tracking-widest">
             {content.reference}

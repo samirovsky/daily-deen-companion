@@ -87,8 +87,8 @@ export function nextPrayer(times: DailyTimes, now: Date = new Date()): {
   return null;
 }
 
-export function formatTime(d: Date): string {
-  return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+export function formatTime(d: Date, locale?: string): string {
+  return d.toLocaleTimeString(locale ?? [], { hour: "numeric", minute: "2-digit" });
 }
 
 export function prayerLabel(k: string): string {

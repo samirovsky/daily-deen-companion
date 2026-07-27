@@ -114,6 +114,7 @@ export interface Profile {
   notificationsEnabled: boolean;
   quranGoalDays: number;
   displayName?: string;
+  language?: "en" | "fr" | "ar";
 }
 
 export function loadProfile(): Profile {
