@@ -84,7 +84,7 @@ async function syncLogToCloud(log: DailyLog) {
         {
           user_id: data.session.user.id,
           log_date: log.date,
-          data: log as unknown as Record<string, unknown>,
+          data: log as unknown as never,
         },
         { onConflict: "user_id,log_date" },
       );
