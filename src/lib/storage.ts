@@ -22,6 +22,7 @@ export interface DailyLog {
   };
   tasks: Record<string, boolean>;
   counters: Record<string, number>; // e.g. istighfar: 100
+  nafilahRakat?: number; // voluntary prayer rak'at today (even number)
   quran: {
     pagesRead: number; // legacy unit (mushaf pages) — kept for historical logs
     amount?: number; // reading logged in `unit`
@@ -132,8 +133,9 @@ export interface Profile {
   quranUnit?: "juz" | "ayat" | "surah";
   surahGoals?: SurahGoal[];
   practicePreset?: PracticePreset;
-  // null/undefined = all core tasks enabled (default behavior)
+  // null/undefined = the default core task set
   enabledTasks?: string[] | null;
+  reciter?: "sudais" | "dossari" | "muaiqly";
 }
 
 export function loadProfile(): Profile {

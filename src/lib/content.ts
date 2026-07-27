@@ -8,6 +8,8 @@ export interface DailyContent {
   translation_fr: string;
   reference: string;
   kind: "hadith" | "verse" | "dua";
+  // Set for Quranic content — enables official recitation playback.
+  quran?: { surah: number; ayah: number };
 }
 
 const LIBRARY: DailyContent[] = [
@@ -23,6 +25,7 @@ const LIBRARY: DailyContent[] = [
     translation: "And He found you lost and guided you.",
     translation_fr: "Et Il t'a trouvé égaré, alors Il t'a guidé.",
     reference: "Surah Ad-Duha 93:7",
+    quran: { surah: 93, ayah: 7 },
     kind: "verse",
   },
   {
@@ -30,6 +33,7 @@ const LIBRARY: DailyContent[] = [
     translation: "For indeed, with hardship will be ease.",
     translation_fr: "Certes, avec la difficulté vient la facilité.",
     reference: "Surah Ash-Sharh 94:5",
+    quran: { surah: 94, ayah: 5 },
     kind: "verse",
   },
   {
@@ -44,6 +48,7 @@ const LIBRARY: DailyContent[] = [
     translation: "And remember your Lord when you forget.",
     translation_fr: "Et invoque ton Seigneur quand tu oublies.",
     reference: "Surah Al-Kahf 18:24",
+    quran: { surah: 18, ayah: 24 },
     kind: "verse",
   },
   {
@@ -51,6 +56,7 @@ const LIBRARY: DailyContent[] = [
     translation: "Our Lord, give us in this world good and in the Hereafter good, and protect us from the punishment of the Fire.",
     translation_fr: "Seigneur, accorde-nous le bien ici-bas et le bien dans l'au-delà, et protège-nous du châtiment du Feu.",
     reference: "Surah Al-Baqarah 2:201",
+    quran: { surah: 2, ayah: 201 },
     kind: "dua",
   },
   {
@@ -72,6 +78,7 @@ const LIBRARY: DailyContent[] = [
     translation: "And whoever relies upon Allah — then He is sufficient for him.",
     translation_fr: "Et quiconque place sa confiance en Allah, Il lui suffit.",
     reference: "Surah At-Talaq 65:3",
+    quran: { surah: 65, ayah: 3 },
     kind: "verse",
   },
   {
@@ -107,6 +114,7 @@ const LIBRARY: DailyContent[] = [
     translation: "And give good tidings to the patient.",
     translation_fr: "Et annonce la bonne nouvelle aux patients.",
     reference: "Surah Al-Baqarah 2:155",
+    quran: { surah: 2, ayah: 155 },
     kind: "verse",
   },
   {
@@ -132,4 +140,17 @@ export const TASBEEH_PRESETS = [
   { key: "istighfar", arabic: "أَسْتَغْفِرُ اللَّهَ", label: "Istighfar", target: 100 },
   { key: "salawat", arabic: "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ", label: "Salawat", target: 100 },
   { key: "lailaha", arabic: "لَا إِلَٰهَ إِلَّا اللَّهُ", label: "La ilaha illa Allah", target: 100 },
+  {
+    key: "tahlil",
+    arabic: "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+    label: "Tahlil",
+    target: 100,
+  },
+  { key: "hawqala", arabic: "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ", label: "Hawqala", target: 33 },
+  {
+    key: "subhan_azim",
+    arabic: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ سُبْحَانَ اللَّهِ الْعَظِيمِ",
+    label: "SubhanAllah wa bihamdihi",
+    target: 100,
+  },
 ];

@@ -13,6 +13,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { requestNotificationPermission, scheduleAll, canNotify } from "@/lib/notifications";
 import { LANGS, useI18n, type Lang } from "@/lib/i18n";
 import { PRESETS, applyPreset } from "@/lib/presets";
+import { ALL_TASK_IDS, CORE_TASK_IDS } from "@/lib/tasks";
+import { RECITERS } from "@/lib/recitation";
 import { SURAHS, surahByNumber, type QuranUnit } from "@/lib/quran-data";
 import {
   AlertDialog,
@@ -24,7 +26,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { MapPin, Bell, Globe, LogOut, LogIn, Check, BookOpen, Sparkles, X } from "lucide-react";
+import { MapPin, Bell, Globe, LogOut, LogIn, Check, BookOpen, ListChecks, Mic, Sparkles, X } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 
 const QURAN_UNITS: QuranUnit[] = ["juz", "ayat", "surah"];
@@ -119,6 +121,18 @@ function SettingsPage() {
     setPendingPreset(null);
   };
 
+  const taskEnabled = (id: string): boolean =>
+    profile.enabledTasks == null
+      ? (CORE_TASK_IDS as readonly string[]).includes(id)
+      : profile.enabledTasks.includes(id);
+
+  const toggleTask = (id: string) => {
+    // Materialize the default (null) into an explicit list, then toggle.
+    const current = profile.enabledTasks ?? [...CORE_TASK_IDS];
+    const next = current.includes(id) ? current.filter((x) => x !== id) : [...current, id];
+    update({ enabledTasks: next });
+  };
+
   return (
     <div className="min-h-screen bg-background geometric-pattern pb-24">
       <header className="pt-10 pb-6 px-6 max-w-md mx-auto">
@@ -179,6 +193,47 @@ function SettingsPage() {
                     </button>
                   )}
                 </div>
+              );
+            })}
+          </div>
+        </Section>
+
+        <Section title={t("settings.tasks")} icon={<ListChecks className="size-4" />}>
+          <div className="space-y-2">
+            <p className="text-xs text-zinc-500">{t("settings.tasksDesc")}</p>
+            {ALL_TASK_IDS.map((id) => (
+              <label
+                key={id}
+                className="flex items-center gap-3 p-2.5 rounded-lg bg-white border border-zinc-200 cursor-pointer"
+              >
+                <input
+                  type="checkbox"
+                  checked={taskEnabled(id)}
+                  onChange={() => toggleTask(id)}
+                  className="size-4 accent-[var(--sanctuary-ink)]"
+                />
+                <span className="text-sm text-ink">{t(`task.${id}`)}</span>
+              </label>
+            ))}
+          </div>
+        </Section>
+
+        <Section title={t("settings.reciter")} icon={<Mic className="size-4" />}>
+          <div className="space-y-2">
+            {RECITERS.map((r) => {
+              const active = (profile.reciter ?? "sudais") === r.key;
+              return (
+                <button
+                  key={r.key}
+                  onClick={() => update({ reciter: r.key })}
+                  className={`w-full flex items-center gap-3 p-3 rounded-lg border text-start ${
+                    active ? "border-gold/40 bg-gold/5" : "border-zinc-200 bg-white"
+                  }`}
+                >
+                  <span className="font-arabic text-ink flex-1">{r.arabic}</span>
+                  {lang !== "ar" && <span className="text-xs text-zinc-500">{r.translit}</span>}
+                  {active && <Check className="size-4 text-gold shrink-0" />}
+                </button>
               );
             })}
           </div>

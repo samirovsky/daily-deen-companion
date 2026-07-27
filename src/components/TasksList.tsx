@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import type { DailyLog, Profile } from "@/lib/storage";
 import { tasksForDate } from "@/lib/tasks";
 import { useI18n } from "@/lib/i18n";
 import { GuidancePanel } from "@/components/GuidancePanel";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown, Minus, PenLine, Plus } from "lucide-react";
 
 interface Props {
   log: DailyLog;
@@ -17,9 +17,36 @@ export function TasksList({ log, date, profile, onChange }: Props) {
   const { t, lang } = useI18n();
   const tasks = tasksForDate(date, lang, profile);
   const [openGuide, setOpenGuide] = useState<string | null>(null);
+  const [notesOpen, setNotesOpen] = useState(false);
+  const [note, setNote] = useState(log.reflection ?? "");
+
+  useEffect(() => {
+    setNote(log.reflection ?? "");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [log.date]);
 
   const toggle = (id: string) => {
     onChange({ ...log, tasks: { ...log.tasks, [id]: !log.tasks[id] } });
+  };
+
+  // Nafilah rak'at: always an even count, stepping by 2. The task
+  // auto-completes once at least one pair (2 rak'at) is recorded.
+  const stepNafilah = (delta: number) => {
+    const current = log.nafilahRakat ?? 0;
+    const next = Math.max(0, current + delta);
+    onChange({
+      ...log,
+      nafilahRakat: next,
+      tasks: { ...log.tasks, nafilah: next >= 2 },
+    });
+  };
+
+  const saveNote = (value: string) => {
+    onChange({
+      ...log,
+      reflection: value,
+      tasks: { ...log.tasks, tadabbur: value.trim().length > 0 },
+    });
   };
 
   return (
@@ -66,6 +93,39 @@ export function TasksList({ log, date, profile, onChange }: Props) {
                     {counter}/{task.target}
                   </Link>
                 )}
+                {task.id === "nafilah" && (
+                  <span className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      onClick={() => stepNafilah(-2)}
+                      aria-label="−2"
+                      className="size-6 rounded-full border border-zinc-200 text-zinc-500 hover:text-ink flex items-center justify-center"
+                    >
+                      <Minus className="size-3" />
+                    </button>
+                    <span className="text-[11px] font-medium text-ink tabular-nums min-w-14 text-center">
+                      {t("nafilah.rakat", { n: log.nafilahRakat ?? 0 })}
+                    </span>
+                    <button
+                      onClick={() => stepNafilah(2)}
+                      aria-label="+2"
+                      className="size-6 rounded-full bg-ink text-sand flex items-center justify-center"
+                    >
+                      <Plus className="size-3" />
+                    </button>
+                  </span>
+                )}
+                {task.id === "tadabbur" && (
+                  <button
+                    onClick={() => setNotesOpen(!notesOpen)}
+                    aria-expanded={notesOpen}
+                    className={`shrink-0 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider px-2 py-1.5 rounded-md transition-colors ${
+                      notesOpen ? "bg-gold/15 text-gold" : "text-zinc-400 hover:text-gold"
+                    }`}
+                  >
+                    <PenLine className="size-3" />
+                    {t("tadabbur.notes")}
+                  </button>
+                )}
                 {task.guidanceKey && (
                   <button
                     onClick={() => setOpenGuide(guideOpen ? null : task.id)}
@@ -81,6 +141,18 @@ export function TasksList({ log, date, profile, onChange }: Props) {
                   </button>
                 )}
               </div>
+              {task.id === "tadabbur" && notesOpen && (
+                <div className="border-t border-black/5 px-4 py-3">
+                  <textarea
+                    value={note}
+                    onChange={(e) => setNote(e.target.value)}
+                    onBlur={() => saveNote(note)}
+                    placeholder={t("tadabbur.placeholder")}
+                    rows={4}
+                    className="w-full text-sm rounded-lg border border-zinc-200 bg-white p-3 outline-none focus:border-gold resize-y"
+                  />
+                </div>
+              )}
               {guideOpen && task.guidanceKey && <GuidancePanel guidanceKey={task.guidanceKey} />}
             </div>
           );

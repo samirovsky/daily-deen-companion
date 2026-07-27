@@ -71,6 +71,7 @@ function profileRow() {
     surah_goals: (p.surahGoals ?? null) as unknown as never,
     practice_preset: p.practicePreset ?? null,
     enabled_tasks: (p.enabledTasks ?? null) as unknown as never,
+    reciter: p.reciter ?? null,
   };
 }
 
@@ -185,6 +186,7 @@ async function pull(): Promise<void> {
         surahGoals: (p.surah_goals as unknown as Profile["surahGoals"]) ?? undefined,
         practicePreset: (p.practice_preset as Profile["practicePreset"]) ?? undefined,
         enabledTasks: (p.enabled_tasks as unknown as Profile["enabledTasks"]) ?? undefined,
+        reciter: (p.reciter as Profile["reciter"]) ?? undefined,
       };
       writeLocalProfile(profile);
       changed = true;

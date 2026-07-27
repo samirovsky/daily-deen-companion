@@ -16,23 +16,71 @@ export interface TaskDef {
   guidanceKey?: string;
 }
 
+// Default-on task set (shown when enabledTasks is null/undefined).
+export const CORE_TASK_IDS = [
+  "adhkar_morning",
+  "adhkar_evening",
+  "adhkar_sleep",
+  "adhkar_salah",
+  "istighfar",
+  "salawat",
+  "charity",
+  "reflection",
+] as const;
+
+// Opt-in catalog — enabled via presets or the Settings task editor.
+export const EXTENDED_TASK_IDS = [
+  "tahlil",
+  "hawqala",
+  "subhan_azim",
+  "nafilah",
+  "tadabbur",
+] as const;
+
+export const ALL_TASK_IDS: string[] = [...CORE_TASK_IDS, ...EXTENDED_TASK_IDS];
+
+function buildTask(id: string, t: (k: string, p?: Record<string, string | number>) => string): TaskDef | null {
+  switch (id) {
+    case "adhkar_morning":
+      return { id, label: t("task.adhkar_morning"), arabic: "أذكار الصباح", category: "adhkar", guidanceKey: "adhkar_morning" };
+    case "adhkar_evening":
+      return { id, label: t("task.adhkar_evening"), arabic: "أذكار المساء", category: "adhkar", guidanceKey: "adhkar_evening" };
+    case "adhkar_sleep":
+      return { id, label: t("task.adhkar_sleep"), arabic: "أذكار النوم", category: "adhkar", guidanceKey: "adhkar_sleep" };
+    case "adhkar_salah":
+      return { id, label: t("task.adhkar_salah"), arabic: "أذكار بعد الصلاة", category: "adhkar", guidanceKey: "adhkar_salah" };
+    case "istighfar":
+      return { id, label: t("task.istighfar"), arabic: "أستغفر الله", category: "counter", target: 100, guidanceKey: "istighfar" };
+    case "salawat":
+      return { id, label: t("task.salawat"), category: "counter", target: 10, guidanceKey: "salawat" };
+    case "charity":
+      return { id, label: t("task.charity"), arabic: "صدقة", category: "deed" };
+    case "reflection":
+      return { id, label: t("task.reflection"), arabic: "تدبر اليوم", category: "deed" };
+    case "tahlil":
+      return { id, label: t("task.tahlil"), arabic: "لا إله إلا الله وحده لا شريك له", category: "counter", target: 100, guidanceKey: "tahlil" };
+    case "hawqala":
+      return { id, label: t("task.hawqala"), arabic: "لا حول ولا قوة إلا بالله", category: "counter", target: 33, guidanceKey: "hawqala" };
+    case "subhan_azim":
+      return { id, label: t("task.subhan_azim"), arabic: "سبحان الله وبحمده سبحان الله العظيم", category: "counter", target: 100, guidanceKey: "subhan_azim" };
+    case "nafilah":
+      return { id, label: t("task.nafilah"), arabic: "صلاة النافلة", category: "sunnah" };
+    case "tadabbur":
+      return { id, label: t("task.tadabbur"), arabic: "دفتر التدبر", category: "deed", guidanceKey: "tadabbur" };
+    default:
+      return null;
+  }
+}
+
 export function tasksForDate(d: Date, lang: Lang = "en", profile?: Profile): TaskDef[] {
   const t = (key: string, params?: Record<string, string | number>) =>
     translate(lang, key, params);
 
-  const core: TaskDef[] = [
-    { id: "adhkar_morning", label: t("task.adhkar_morning"), arabic: "أذكار الصباح", category: "adhkar", guidanceKey: "adhkar_morning" },
-    { id: "adhkar_evening", label: t("task.adhkar_evening"), arabic: "أذكار المساء", category: "adhkar", guidanceKey: "adhkar_evening" },
-    { id: "adhkar_sleep", label: t("task.adhkar_sleep"), arabic: "أذكار النوم", category: "adhkar", guidanceKey: "adhkar_sleep" },
-    { id: "istighfar", label: t("task.istighfar"), arabic: "أستغفر الله", category: "counter", target: 100, guidanceKey: "istighfar" },
-    { id: "salawat", label: t("task.salawat"), category: "counter", target: 10, guidanceKey: "salawat" },
-    { id: "charity", label: t("task.charity"), arabic: "صدقة", category: "deed" },
-    { id: "reflection", label: t("task.reflection"), arabic: "تدبر اليوم", category: "deed" },
-  ];
-
-  // Practice preset / user selection: null or undefined = all core tasks.
   const enabled = profile?.enabledTasks;
-  const list = enabled == null ? [...core] : core.filter((task) => enabled.includes(task.id));
+  const ids = enabled == null ? [...CORE_TASK_IDS] : ALL_TASK_IDS.filter((id) => enabled.includes(id));
+  const list = ids
+    .map((id) => buildTask(id, t))
+    .filter((task): task is TaskDef => task != null);
 
   const day = d.getDay(); // 0 Sun ... 5 Fri
   const h = gregorianToHijri(d);

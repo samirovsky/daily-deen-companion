@@ -57,6 +57,7 @@ export type Database = {
           practice_preset: string | null
           quran_goal_days: number | null
           quran_unit: string | null
+          reciter: string | null
           surah_goals: Json | null
           updated_at: string
         }
@@ -75,6 +76,7 @@ export type Database = {
           practice_preset?: string | null
           quran_goal_days?: number | null
           quran_unit?: string | null
+          reciter?: string | null
           surah_goals?: Json | null
           updated_at?: string
         }
@@ -93,6 +95,7 @@ export type Database = {
           practice_preset?: string | null
           quran_goal_days?: number | null
           quran_unit?: string | null
+          reciter?: string | null
           surah_goals?: Json | null
           updated_at?: string
         }

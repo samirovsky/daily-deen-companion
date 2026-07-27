@@ -1,7 +1,9 @@
 import { useMemo, useState } from "react";
 import { dailyContent } from "@/lib/content";
 import { useI18n } from "@/lib/i18n";
-import { Share2, Bookmark, BookmarkCheck } from "lucide-react";
+import { loadProfile } from "@/lib/storage";
+import { DEFAULT_RECITER, playAyahRange } from "@/lib/recitation";
+import { Share2, Bookmark, BookmarkCheck, Volume2 } from "lucide-react";
 
 const BM_KEY = "companion:bookmarks";
 
@@ -74,6 +76,18 @@ export function HadithCard({ date }: { date: Date }) {
             {content.reference}
           </p>
           <div className="flex gap-1">
+            {content.quran && (
+              <button
+                onClick={() => {
+                  const reciter = loadProfile().reciter ?? DEFAULT_RECITER;
+                  playAyahRange(reciter, content.quran!.surah, content.quran!.ayah);
+                }}
+                className="size-8 rounded-full hover:bg-parchment flex items-center justify-center text-zinc-500 hover:text-gold"
+                aria-label={t("guide.play")}
+              >
+                <Volume2 className="size-4" />
+              </button>
+            )}
             <button
               onClick={toggleBookmark}
               className="size-8 rounded-full hover:bg-parchment flex items-center justify-center text-zinc-500 hover:text-gold"
