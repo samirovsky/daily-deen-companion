@@ -62,12 +62,13 @@ function SpeakButtons({
 
 export function GuidancePanel({ guidanceKey }: { guidanceKey: string }) {
   const { t, lang } = useI18n();
-  const guidance = guidanceFor(guidanceKey);
-  if (!guidance) return null;
-
-  // Surah-goal guidance panels (key "surah_<n>") get a whole-surah
-  // recitation player using the user's chosen reciter.
+  // Surah-goal panels (key "surah_<n>") get a whole-surah recitation player
+  // for ANY surah; content falls back to the generic Quran guidance when no
+  // surah-specific entry (Kahf, Mulk) exists.
   const surahMatch = /^surah_(\d+)$/.exec(guidanceKey);
+  const guidance =
+    guidanceFor(guidanceKey) ?? (surahMatch ? guidanceFor("surah_generic") : undefined);
+  if (!guidance) return null;
   const surahInfo = surahMatch ? surahByNumber(Number(surahMatch[1])) : undefined;
   const reciterKey = loadProfile().reciter ?? DEFAULT_RECITER;
   const reciterInfo = RECITERS.find((r) => r.key === reciterKey) ?? RECITERS[0];

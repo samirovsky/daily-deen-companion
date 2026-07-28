@@ -1,7 +1,6 @@
 import { gregorianToHijri, hijriMonthName, isWhiteDay } from "./hijri";
 import { translate, type Lang } from "./i18n";
 import { surahByNumber } from "./quran-data";
-import { guidanceFor } from "./guidance";
 import type { Profile } from "./storage";
 
 export interface TaskDef {
@@ -96,7 +95,10 @@ export function tasksForDate(d: Date, lang: Lang = "en", profile?: Profile): Tas
       label: t("task.read_surah", { name: lang === "ar" ? info.arabic : info.translit }),
       arabic: `سورة ${info.arabic}`,
       category: "quran",
-      guidanceKey: guidanceFor(`surah_${goal.surah}`) ? `surah_${goal.surah}` : "surah_generic",
+      // Always keep the surah number in the key — GuidancePanel needs it for
+      // the whole-surah recitation player and falls back to the generic
+      // guidance content when no surah-specific entry exists.
+      guidanceKey: `surah_${goal.surah}`,
     });
   }
 
