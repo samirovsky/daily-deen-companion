@@ -19,5 +19,6 @@ export default defineNitroConfig({
     "/analytics": PAGE_CACHE,
     "/settings": PAGE_CACHE,
     "/auth": PAGE_CACHE,
+    "/read/**": PAGE_CACHE,
   },
 });

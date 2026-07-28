@@ -15,6 +15,7 @@ import { LANGS, useI18n, type Lang } from "@/lib/i18n";
 import { PRESETS, applyPreset } from "@/lib/presets";
 import { ALL_TASK_IDS, CORE_TASK_IDS } from "@/lib/tasks";
 import { RECITERS } from "@/lib/recitation";
+import { DEFAULT_READER, READER_THEMES } from "@/components/QuranReader";
 import { SURAHS, surahByNumber, type QuranUnit } from "@/lib/quran-data";
 import {
   AlertDialog,
@@ -69,6 +70,11 @@ function SettingsPage() {
     setProfile(next);
     saveProfile(next);
     scheduleAll(next);
+  };
+
+  const reader = { ...DEFAULT_READER, ...(profile.readerSettings ?? {}) };
+  const updateReader = (patch: Partial<typeof reader>) => {
+    update({ readerSettings: { ...reader, ...patch } });
   };
 
   const changeLanguage = (l: Lang) => {
@@ -236,6 +242,66 @@ function SettingsPage() {
                 </button>
               );
             })}
+          </div>
+        </Section>
+
+        <Section title={t("reader.settings")} icon={<BookOpen className="size-4" />}>
+          <div className="space-y-4">
+            <Field label={t("reader.theme")}>
+              <div className="grid grid-cols-3 gap-2">
+                {(Object.keys(READER_THEMES) as (keyof typeof READER_THEMES)[]).map((k) => (
+                  <button
+                    key={k}
+                    onClick={() => updateReader({ theme: k })}
+                    className={`h-12 rounded-lg text-xs font-medium border ${
+                      reader.theme === k ? "border-gold ring-1 ring-gold/40" : "border-zinc-200"
+                    }`}
+                    style={{ background: READER_THEMES[k].bg, color: READER_THEMES[k].text }}
+                  >
+                    {t(`theme.${k}`)}
+                  </button>
+                ))}
+              </div>
+            </Field>
+            <Field label={t("reader.fontSize")}>
+              <div className="flex items-center gap-3">
+                <input
+                  type="range"
+                  min={20}
+                  max={40}
+                  value={reader.fontSize}
+                  onChange={(e) => updateReader({ fontSize: Number(e.target.value) })}
+                  className="flex-1 accent-[--sanctuary-gold]"
+                />
+                <span className="font-arabic text-ink w-10 text-center" style={{ fontSize: Math.min(28, reader.fontSize) }}>
+                  ن
+                </span>
+              </div>
+            </Field>
+            <div className="grid grid-cols-2 gap-2">
+              <Field label={t("reader.stripLines")}>
+                <select
+                  value={reader.stripLines}
+                  onChange={(e) => updateReader({ stripLines: Number(e.target.value) })}
+                  className="w-full h-10 rounded-lg border border-zinc-200 bg-white px-3 text-sm"
+                >
+                  {[2, 3, 4, 5, 6].map((n) => (
+                    <option key={n} value={n}>{n}</option>
+                  ))}
+                </select>
+              </Field>
+              <Field label={t("reader.scrollStep")}>
+                <select
+                  value={reader.scrollStep}
+                  onChange={(e) => updateReader({ scrollStep: Number(e.target.value) })}
+                  className="w-full h-10 rounded-lg border border-zinc-200 bg-white px-3 text-sm"
+                >
+                  {[1, 2, 3].map((n) => (
+                    <option key={n} value={n}>{n}</option>
+                  ))}
+                </select>
+              </Field>
+            </div>
           </div>
         </Section>
 

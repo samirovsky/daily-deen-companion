@@ -3,7 +3,8 @@ import { dailyContent } from "@/lib/content";
 import { useI18n } from "@/lib/i18n";
 import { loadProfile } from "@/lib/storage";
 import { DEFAULT_RECITER, playAyahRange } from "@/lib/recitation";
-import { Share2, Bookmark, BookmarkCheck, Volume2 } from "lucide-react";
+import { Share2, Bookmark, BookmarkCheck } from "lucide-react";
+import { PlayButton } from "@/components/PlayButton";
 
 const BM_KEY = "companion:bookmarks";
 
@@ -77,16 +78,14 @@ export function HadithCard({ date }: { date: Date }) {
           </p>
           <div className="flex gap-1">
             {content.quran && (
-              <button
-                onClick={() => {
+              <PlayButton
+                sourceId={`ayahs:${content.quran.surah}:${content.quran.ayah}:${content.quran.ayah}`}
+                onStart={() => {
                   const reciter = loadProfile().reciter ?? DEFAULT_RECITER;
                   playAyahRange(reciter, content.quran!.surah, content.quran!.ayah);
                 }}
                 className="size-8 rounded-full hover:bg-parchment flex items-center justify-center text-zinc-500 hover:text-gold"
-                aria-label={t("guide.play")}
-              >
-                <Volume2 className="size-4" />
-              </button>
+              />
             )}
             <button
               onClick={toggleBookmark}

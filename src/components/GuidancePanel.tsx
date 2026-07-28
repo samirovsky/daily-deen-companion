@@ -1,16 +1,9 @@
 import { guidanceFor, type QuranRef } from "@/lib/guidance";
 import { useI18n } from "@/lib/i18n";
 import { loadProfile } from "@/lib/storage";
-import {
-  DEFAULT_RECITER,
-  RECITERS,
-  playAyahRange,
-  playSurah,
-  playUrl,
-  speak,
-} from "@/lib/recitation";
-import { surahByNumber } from "@/lib/quran-data";
-import { Play, Volume2 } from "lucide-react";
+import { DEFAULT_RECITER, playAyahRange, playUrl, speak } from "@/lib/recitation";
+import { QuranReaderStrip } from "@/components/QuranReader";
+import { PlayButton } from "@/components/PlayButton";
 
 // Audio policy: Arabic religious text is NEVER synthesized. Quranic text
 // plays the user's chosen reciter; adhkar/hadith play verified native
@@ -26,26 +19,24 @@ function SpeakButtons({
   audioUrl?: string;
 }) {
   const { t, lang, locale } = useI18n();
-  const playArabic = quran
-    ? () => {
-        const reciter = loadProfile().reciter ?? DEFAULT_RECITER;
-        playAyahRange(reciter, quran.surah, quran.ayah, quran.ayahEnd);
-      }
-    : audioUrl
-      ? () => playUrl(audioUrl)
-      : null;
+
+  let sourceId: string | null = null;
+  let start: (() => void) | null = null;
+  if (quran) {
+    const last = quran.ayahEnd ?? quran.ayah;
+    sourceId = `ayahs:${quran.surah}:${quran.ayah}:${last}`;
+    start = () => {
+      const reciter = loadProfile().reciter ?? DEFAULT_RECITER;
+      playAyahRange(reciter, quran.surah, quran.ayah, quran.ayahEnd);
+    };
+  } else if (audioUrl) {
+    sourceId = `url:${audioUrl}`;
+    start = () => playUrl(audioUrl);
+  }
+
   return (
     <span className="inline-flex gap-1 shrink-0">
-      {playArabic && (
-        <button
-          onClick={playArabic}
-          aria-label={t("guide.play")}
-          title={t("guide.play")}
-          className="size-7 rounded-full bg-gold/10 text-gold hover:bg-gold/20 flex items-center justify-center"
-        >
-          <Volume2 className="size-3.5" />
-        </button>
-      )}
+      {sourceId && start && <PlayButton sourceId={sourceId} onStart={start} />}
       {lang !== "ar" && main && (
         <button
           onClick={() => speak(main, locale)}
@@ -62,43 +53,27 @@ function SpeakButtons({
 
 export function GuidancePanel({ guidanceKey }: { guidanceKey: string }) {
   const { t, lang } = useI18n();
-  // Surah-goal panels (key "surah_<n>") get a whole-surah recitation player
-  // for ANY surah; content falls back to the generic Quran guidance when no
-  // surah-specific entry (Kahf, Mulk) exists.
+  // Surah-goal panels (key "surah_<n>") get the follow-the-reciter reading
+  // strip for ANY surah; content falls back to the generic Quran guidance
+  // when no surah-specific entry (Kahf, Mulk) exists.
   const surahMatch = /^surah_(\d+)$/.exec(guidanceKey);
   const guidance =
     guidanceFor(guidanceKey) ?? (surahMatch ? guidanceFor("surah_generic") : undefined);
   if (!guidance) return null;
-  const surahInfo = surahMatch ? surahByNumber(Number(surahMatch[1])) : undefined;
-  const reciterKey = loadProfile().reciter ?? DEFAULT_RECITER;
-  const reciterInfo = RECITERS.find((r) => r.key === reciterKey) ?? RECITERS[0];
 
   return (
     <div className="border-t border-black/5 px-4 py-4 space-y-4 bg-parchment/50 rounded-b-[14px]">
-      {surahInfo && (
-        <button
-          onClick={() => playSurah(reciterKey, surahInfo.n)}
-          className="w-full flex items-center gap-3 p-3 rounded-lg bg-ink text-sand"
-        >
-          <span className="size-8 rounded-full bg-gold/20 flex items-center justify-center shrink-0">
-            <Play className="size-3.5 text-gold" />
-          </span>
-          <span className="flex-1 text-start text-sm font-medium">{t("guide.play")}</span>
-          <span className="font-arabic text-sm opacity-80">{reciterInfo.arabic}</span>
-        </button>
-      )}
+      {surahMatch && <QuranReaderStrip surah={Number(surahMatch[1])} />}
 
       {guidance.chapterAudioUrl && (
-        <button
-          onClick={() => playUrl(guidance.chapterAudioUrl!)}
-          className="w-full flex items-center gap-3 p-3 rounded-lg bg-ink text-sand"
+        <PlayButton
+          sourceId={`url:${guidance.chapterAudioUrl}`}
+          onStart={() => playUrl(guidance.chapterAudioUrl!)}
+          variant="bar"
         >
-          <span className="size-8 rounded-full bg-gold/20 flex items-center justify-center shrink-0">
-            <Play className="size-3.5 text-gold" />
-          </span>
           <span className="flex-1 text-start text-sm font-medium">{t("guide.playChapter")}</span>
           <span className="font-arabic text-sm opacity-80">حصن المسلم</span>
-        </button>
+        </PlayButton>
       )}
 
       {guidance.why.length > 0 && (

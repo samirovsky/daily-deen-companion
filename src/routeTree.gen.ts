@@ -14,6 +14,7 @@ import { Route as AnalyticsRouteImport } from './routes/analytics'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as TasbeehRouteImport } from './routes/tasbeeh'
+import { Route as ReadSurahRouteImport } from './routes/read.$surah'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,6 +41,11 @@ const TasbeehRoute = TasbeehRouteImport.update({
   path: '/tasbeeh',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ReadSurahRoute = ReadSurahRouteImport.update({
+  id: '/read/$surah',
+  path: '/read/$surah',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -47,6 +53,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/settings': typeof SettingsRoute
   '/tasbeeh': typeof TasbeehRoute
+  '/read/$surah': typeof ReadSurahRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -54,6 +61,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/settings': typeof SettingsRoute
   '/tasbeeh': typeof TasbeehRoute
+  '/read/$surah': typeof ReadSurahRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -62,13 +70,22 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/settings': typeof SettingsRoute
   '/tasbeeh': typeof TasbeehRoute
+  '/read/$surah': typeof ReadSurahRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/analytics' | '/auth' | '/settings' | '/tasbeeh'
+  fullPaths:
+    '/' | '/analytics' | '/auth' | '/settings' | '/tasbeeh' | '/read/$surah'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/analytics' | '/auth' | '/settings' | '/tasbeeh'
-  id: '__root__' | '/' | '/analytics' | '/auth' | '/settings' | '/tasbeeh'
+  to: '/' | '/analytics' | '/auth' | '/settings' | '/tasbeeh' | '/read/$surah'
+  id:
+    | '__root__'
+    | '/'
+    | '/analytics'
+    | '/auth'
+    | '/settings'
+    | '/tasbeeh'
+    | '/read/$surah'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -77,6 +94,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   SettingsRoute: typeof SettingsRoute
   TasbeehRoute: typeof TasbeehRoute
+  ReadSurahRoute: typeof ReadSurahRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -116,6 +134,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TasbeehRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/read/$surah': {
+      id: '/read/$surah'
+      path: '/read/$surah'
+      fullPath: '/read/$surah'
+      preLoaderRoute: typeof ReadSurahRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -125,6 +150,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   SettingsRoute: SettingsRoute,
   TasbeehRoute: TasbeehRoute,
+  ReadSurahRoute: ReadSurahRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

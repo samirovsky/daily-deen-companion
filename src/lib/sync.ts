@@ -70,6 +70,7 @@ function profileRow() {
     quran_unit: p.quranUnit ?? null,
     surah_goals: (p.surahGoals ?? null) as unknown as never,
     practice_preset: p.practicePreset ?? null,
+    reader_settings: (p.readerSettings ?? null) as never,
     enabled_tasks: (p.enabledTasks ?? null) as unknown as never,
     reciter: p.reciter ?? null,
   };
@@ -185,6 +186,7 @@ async function pull(): Promise<void> {
         quranUnit: (p.quran_unit as Profile["quranUnit"]) ?? undefined,
         surahGoals: (p.surah_goals as unknown as Profile["surahGoals"]) ?? undefined,
         practicePreset: (p.practice_preset as Profile["practicePreset"]) ?? undefined,
+        readerSettings: (p.reader_settings as unknown as Profile["readerSettings"]) ?? undefined,
         enabledTasks: (p.enabled_tasks as unknown as Profile["enabledTasks"]) ?? undefined,
         reciter: (p.reciter as Profile["reciter"]) ?? undefined,
       };

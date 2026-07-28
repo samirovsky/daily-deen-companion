@@ -132,6 +132,12 @@ export interface Profile {
   displayName?: string;
   language?: "en" | "fr" | "ar";
   quranUnit?: "juz" | "ayat" | "surah";
+  readerSettings?: {
+    theme: "parchment" | "night" | "sepia";
+    fontSize: number; // px, 20-40
+    stripLines: number; // 2-6
+    scrollStep: number; // 1-3 ayat per scroll advance
+  };
   surahGoals?: SurahGoal[];
   practicePreset?: PracticePreset;
   // null/undefined = the default core task set

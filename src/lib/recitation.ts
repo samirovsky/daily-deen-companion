@@ -48,11 +48,55 @@ function reciter(key: ReciterKey): ReciterInfo {
 
 const pad3 = (n: number) => String(n).padStart(3, "0");
 
+// --- Playback state store ---
+// One clip plays at a time. Every play site (guidance buttons, chapter and
+// surah players, daily verse, reader views) subscribes to this store, so a
+// playing button shows pause, everything else shows play, and the reader
+// knows exactly which ayah is sounding (it is simply the queue position).
+
+export type PlaybackStatus = "idle" | "playing" | "paused";
+
+export interface PlaybackState {
+  source: string | null; // stable id of the playing clip, chosen by the caller
+  status: PlaybackStatus;
+  surah?: number; // set for ayah-queue playback
+  ayah?: number; // current ayah number (1-based) for ayah-queue playback
+}
+
+let state: PlaybackState = { source: null, status: "idle" };
+const listeners = new Set<(s: PlaybackState) => void>();
+
+function setState(next: PlaybackState) {
+  state = next;
+  listeners.forEach((l) => l(state));
+}
+
+export function getPlayback(): PlaybackState {
+  return state;
+}
+
+export function subscribePlayback(fn: (s: PlaybackState) => void): () => void {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+// Live position of the current audio element — used for the word glide.
+// Returns null when nothing is loaded.
+export function getAudioProgress(): { time: number; duration: number } | null {
+  if (!audio || !audio.duration || Number.isNaN(audio.duration)) return null;
+  return { time: audio.currentTime, duration: audio.duration };
+}
+
 let audio: HTMLAudioElement | null = null;
 let queue: string[] = [];
+let queueSurah: number | undefined;
+let queueFirstAyah: number | undefined;
+let queueIndex = 0;
 
 export function stopAudio() {
   queue = [];
+  queueSurah = undefined;
+  queueFirstAyah = undefined;
   if (audio) {
     audio.pause();
     audio = null;
@@ -60,44 +104,77 @@ export function stopAudio() {
   if (typeof window !== "undefined" && "speechSynthesis" in window) {
     window.speechSynthesis.cancel();
   }
+  if (state.status !== "idle") setState({ source: null, status: "idle" });
 }
 
-function playQueue() {
+export function pausePlayback() {
+  if (audio && state.status === "playing") {
+    audio.pause();
+    setState({ ...state, status: "paused" });
+  }
+}
+
+export function resumePlayback() {
+  if (audio && state.status === "paused") {
+    void audio.play().catch(() => {});
+    setState({ ...state, status: "playing" });
+  }
+}
+
+function playQueue(source: string) {
   const next = queue.shift();
-  if (!next) return;
+  if (!next) {
+    setState({ source: null, status: "idle" });
+    return;
+  }
   audio = new Audio(next);
-  audio.onended = () => playQueue();
+  audio.onended = () => {
+    queueIndex += 1;
+    playQueue(source);
+  };
   void audio.play().catch(() => {});
+  setState({
+    source,
+    status: "playing",
+    surah: queueSurah,
+    ayah: queueFirstAyah != null ? queueFirstAyah + queueIndex : undefined,
+  });
 }
 
-// Play one ayah, or a consecutive range within a surah.
+function startQueue(source: string, urls: string[], surah?: number, firstAyah?: number) {
+  stopAudio();
+  queue = urls;
+  queueSurah = surah;
+  queueFirstAyah = firstAyah;
+  queueIndex = 0;
+  playQueue(source);
+}
+
+// Play one ayah, or a consecutive range within a surah. The current ayah is
+// tracked exactly (queue position) — this powers the reader indicator.
 export function playAyahRange(
   key: ReciterKey,
   surah: number,
   ayah: number,
   ayahEnd?: number,
+  source?: string,
 ) {
-  stopAudio();
   const r = reciter(key);
   const last = ayahEnd ?? ayah;
-  queue = [];
+  const urls: string[] = [];
   for (let a = ayah; a <= last; a++) {
-    queue.push(`${r.ayahBase}/${pad3(surah)}${pad3(a)}.mp3`);
+    urls.push(`${r.ayahBase}/${pad3(surah)}${pad3(a)}.mp3`);
   }
-  playQueue();
+  startQueue(source ?? `ayahs:${surah}:${ayah}:${last}`, urls, surah, ayah);
 }
 
 export function playSurah(key: ReciterKey, surah: number) {
-  stopAudio();
-  queue = [`${reciter(key).surahBase}/${pad3(surah)}.mp3`];
-  playQueue();
+  startQueue(`surah:${surah}`, [`${reciter(key).surahBase}/${pad3(surah)}.mp3`]);
 }
 
 // Play a single verified recording URL (e.g. Hisn al-Muslim native adhkar).
 export function playUrl(url: string) {
-  stopAudio();
-  queue = [url];
-  playQueue();
+  startQueue(`url:${url}`, [url]);
 }
 
 // --- Speech synthesis (non-Quranic text), male voice preferred ---
