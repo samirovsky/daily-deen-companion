@@ -23,6 +23,7 @@ export interface DailyLog {
   tasks: Record<string, boolean>;
   counters: Record<string, number>; // e.g. istighfar: 100
   nafilahRakat?: number; // voluntary prayer rak'at today (even number)
+  dayNote?: string; // "Reflect on today" notepad — distinct from `reflection` (tadabbur)
   quran: {
     pagesRead: number; // legacy unit (mushaf pages) — kept for historical logs
     amount?: number; // reading logged in `unit`
@@ -196,17 +197,30 @@ export function isProductiveDay(log: DailyLog): boolean {
   return farzCount >= 3;
 }
 
+// Completion weights: the five fard dominate, but reaching 100% requires
+// the voluntary practice too — rawatib sunnah and the extras/nafilah.
+const PCT_FARD = 60; // five fard prayers
+const PCT_RAWATIB = 20; // confirmed rawatib toggles (fajr, dhuhr, maghrib, isha)
+const PCT_EXTRAS = 20; // Duha, Witr, Tahajjud, nafilah rak'at
+
+// Prayers with confirmed sunnah rawatib (the 12 rak'at — Muslim 728).
+export const RAWATIB_PRAYERS = ["fajr", "dhuhr", "maghrib", "isha"] as const;
+
 export function completionPct(log: DailyLog): number {
   const p = log.prayers;
-  const totalItems = 12;
-  let done = 0;
-  (["fajr", "dhuhr", "asr", "maghrib", "isha"] as const).forEach((k) => {
-    if (p[k].farz) done += 1;
-    if (p[k].sunnah) done += 0.4;
-  });
-  if (p.duha) done += 0.5;
-  if (p.witr) done += 0.5;
-  if (p.tahajjud) done += 0.5;
-  done += Math.min(2, Object.values(log.tasks).filter(Boolean).length * 0.3);
-  return Math.min(100, Math.round((done / totalItems) * 100));
+  const fardCount = (["fajr", "dhuhr", "asr", "maghrib", "isha"] as const).filter(
+    (k) => p[k].farz,
+  ).length;
+  const rawatibCount = RAWATIB_PRAYERS.filter((k) => p[k].sunnah).length;
+  const extrasCount =
+    (p.duha ? 1 : 0) +
+    (p.witr ? 1 : 0) +
+    (p.tahajjud ? 1 : 0) +
+    ((log.nafilahRakat ?? 0) >= 2 ? 1 : 0);
+
+  const pct =
+    (fardCount / 5) * PCT_FARD +
+    (rawatibCount / RAWATIB_PRAYERS.length) * PCT_RAWATIB +
+    (extrasCount / 4) * PCT_EXTRAS;
+  return Math.min(100, Math.round(pct));
 }

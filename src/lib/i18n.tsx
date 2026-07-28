@@ -39,6 +39,12 @@ const en: Record<string, string> = {
   "prayer.consistency": "Prayer Consistency",
   "prayer.complete": "{pct}% Complete",
   "prayer.hint": "Tap: Farz  •  Long-press/Right-click: Sunnah",
+  "prayer.sunnahShort": "Sunnah",
+  "prayer.rawatibHint": "Sunnah rawatib prayed",
+  "prayer.rawatibScheme":
+    "The confirmed rawatib: 2 before Fajr · 4 before and 2 after Dhuhr · 2 after Maghrib · 2 after Isha — twelve rak'at a day.",
+  "reflect.placeholder":
+    "How was your day? What are you grateful for, and what will you improve tomorrow?",
 
   "prayers.fajr": "Fajr",
   "prayers.dhuhr": "Dhuhr",
@@ -249,6 +255,12 @@ const fr: Record<string, string> = {
   "prayer.consistency": "Assiduité aux prières",
   "prayer.complete": "{pct}% accompli",
   "prayer.hint": "Appui : Fard  •  Appui long/clic droit : Sunna",
+  "prayer.sunnahShort": "Sunna",
+  "prayer.rawatibHint": "Sunna rawatib accomplie",
+  "prayer.rawatibScheme":
+    "Les rawatib confirmées : 2 avant le Fajr · 4 avant et 2 après le Dhuhr · 2 après le Maghrib · 2 après l'Isha — douze rak'at par jour.",
+  "reflect.placeholder":
+    "Comment s'est passée votre journée ? De quoi êtes-vous reconnaissant, et que voulez-vous améliorer demain ?",
 
   "prayers.fajr": "Fajr",
   "prayers.dhuhr": "Dhuhr",
@@ -460,6 +472,11 @@ const ar: Record<string, string> = {
   "prayer.consistency": "المواظبة على الصلاة",
   "prayer.complete": "{pct}٪ مكتمل",
   "prayer.hint": "اضغط: الفرض  •  اضغط مطولًا: السنة",
+  "prayer.sunnahShort": "سنة",
+  "prayer.rawatibHint": "أديت السنة الراتبة",
+  "prayer.rawatibScheme":
+    "السنن الرواتب المؤكدة: ركعتان قبل الفجر · أربع قبل الظهر وركعتان بعده · ركعتان بعد المغرب · ركعتان بعد العشاء — اثنتا عشرة ركعة في اليوم.",
+  "reflect.placeholder": "كيف كان يومك؟ ما الذي تشكر الله عليه، وما الذي ستحسّنه غدًا؟",
 
   "prayers.fajr": "الفجر",
   "prayers.dhuhr": "الظهر",

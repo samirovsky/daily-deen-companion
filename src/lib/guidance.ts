@@ -466,7 +466,22 @@ const surahGeneric: Guidance = {
   items: [],
 };
 
+const rawatib: Guidance = {
+  key: "rawatib",
+  why: [
+    {
+      arabic:
+        "مَا مِنْ عَبْدٍ مُسْلِمٍ يُصَلِّي لِلَّهِ كُلَّ يَوْمٍ ثِنْتَيْ عَشْرَةَ رَكْعَةً تَطَوُّعًا غَيْرَ فَرِيضَةٍ إِلَّا بَنَى اللَّهُ لَهُ بَيْتًا فِي الْجَنَّةِ",
+      en: "No Muslim servant prays twelve voluntary rak'at for Allah each day, besides the obligatory, except that Allah builds for him a house in Paradise.",
+      fr: "Aucun serviteur musulman ne prie chaque jour douze rak'at surérogatoires pour Allah, en plus des obligatoires, sans qu'Allah ne lui bâtisse une maison au Paradis.",
+      ref: "Sahih Muslim 728; Sunan at-Tirmidhi 414",
+    },
+  ],
+  items: [],
+};
+
 const ALL: Guidance[] = [
+  rawatib,
   morningAdhkar,
   eveningAdhkar,
   sleepAdhkar,

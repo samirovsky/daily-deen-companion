@@ -1,11 +1,20 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import type { DailyLog, PrayerState } from "@/lib/storage";
-import { completionPct } from "@/lib/storage";
+import { completionPct, RAWATIB_PRAYERS } from "@/lib/storage";
 import { formatTime, getPrayerTimes, nextPrayer, type CalcMethodKey } from "@/lib/prayer-times";
 import type { Profile } from "@/lib/storage";
 import { isRamadan } from "@/lib/hijri";
 import { useI18n } from "@/lib/i18n";
-import { Check } from "lucide-react";
+import { GuidancePanel } from "@/components/GuidancePanel";
+import { Check, ChevronDown } from "lucide-react";
+
+// Confirmed rawatib rak'at per prayer (Sahih Muslim 728). Asr has none.
+const RAWATIB_LABELS: Partial<Record<string, string>> = {
+  fajr: "2",
+  dhuhr: "4+2",
+  maghrib: "2",
+  isha: "2",
+};
 
 interface Props {
   log: DailyLog;
@@ -32,6 +41,7 @@ export function PrayerMatrix({ log, date, profile, onChange }: Props) {
   const upcoming = times ? nextPrayer(times, new Date()) : null;
   const pct = completionPct(log);
   const ramadan = isRamadan(date);
+  const [guideOpen, setGuideOpen] = useState(false);
 
   const toggle = (key: (typeof PRAYERS)[number], field: keyof PrayerState) => {
     const p = { ...log.prayers, [key]: { ...log.prayers[key], [field]: !log.prayers[key][field] } };
@@ -72,11 +82,30 @@ export function PrayerMatrix({ log, date, profile, onChange }: Props) {
       )}
 
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-ink tracking-tight">
-          {t("prayer.consistency")}
-        </h2>
+        <div className="flex items-center gap-2">
+          <h2 className="text-sm font-semibold text-ink tracking-tight">
+            {t("prayer.consistency")}
+          </h2>
+          <button
+            onClick={() => setGuideOpen((o) => !o)}
+            aria-expanded={guideOpen}
+            className={`flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider px-1.5 py-1 rounded-md transition-colors ${
+              guideOpen ? "bg-gold/15 text-gold" : "text-zinc-400 hover:text-gold"
+            }`}
+          >
+            {t("guide.show")}
+            <ChevronDown className={`size-3 transition-transform ${guideOpen ? "rotate-180" : ""}`} />
+          </button>
+        </div>
         <span className="text-xs font-medium text-gold">{t("prayer.complete", { pct })}</span>
       </div>
+
+      {guideOpen && (
+        <div className="card-surface">
+          <p className="px-4 pt-3 text-xs text-zinc-600">{t("prayer.rawatibScheme")}</p>
+          <GuidancePanel guidanceKey="rawatib" />
+        </div>
+      )}
 
       <div className="card-surface p-4 flex items-center gap-4">
         <div className="relative size-14 shrink-0">
@@ -101,24 +130,34 @@ export function PrayerMatrix({ log, date, profile, onChange }: Props) {
           {PRAYERS.map((k) => {
             const st = log.prayers[k];
             const done = st.farz;
+            const rawatibLabel = RAWATIB_LABELS[k];
+            const isRawatib = (RAWATIB_PRAYERS as readonly string[]).includes(k);
             return (
-              <button
-                key={k}
-                onClick={() => toggle(k, "farz")}
-                onContextMenu={(e) => {
-                  e.preventDefault();
-                  toggle(k, "sunnah");
-                }}
-                title={t("prayer.hint")}
-                className={`h-9 rounded-full text-[11px] font-medium transition-colors relative ${
-                  done ? "bg-ink text-sand" : "border border-zinc-200 text-zinc-400 hover:text-ink"
-                }`}
-              >
-                {t(`prayers.${k}`)}
-                {st.sunnah && (
-                  <span className="absolute -top-1 -right-1 size-2 rounded-full bg-gold" />
+              <div key={k} className="flex flex-col gap-1">
+                <button
+                  onClick={() => toggle(k, "farz")}
+                  className={`h-9 rounded-full text-[11px] font-medium transition-colors relative ${
+                    done ? "bg-ink text-sand" : "border border-zinc-200 text-zinc-400 hover:text-ink"
+                  }`}
+                >
+                  {t(`prayers.${k}`)}
+                </button>
+                {isRawatib ? (
+                  <button
+                    onClick={() => toggle(k as (typeof PRAYERS)[number], "sunnah")}
+                    title={t("prayer.rawatibHint")}
+                    className={`h-6 rounded-full text-[10px] font-semibold transition-colors ${
+                      st.sunnah
+                        ? "bg-gold/20 text-gold border border-gold/30"
+                        : "border border-dashed border-zinc-200 text-zinc-400 hover:text-gold"
+                    }`}
+                  >
+                    {t("prayer.sunnahShort")} {rawatibLabel}
+                  </button>
+                ) : (
+                  <span className="h-6" />
                 )}
-              </button>
+              </div>
             );
           })}
         </div>

@@ -17,11 +17,15 @@ export function TasksList({ log, date, profile, onChange }: Props) {
   const { t, lang } = useI18n();
   const tasks = tasksForDate(date, lang, profile);
   const [openGuide, setOpenGuide] = useState<string | null>(null);
-  const [notesOpen, setNotesOpen] = useState(false);
-  const [note, setNote] = useState(log.reflection ?? "");
+  const [notesOpen, setNotesOpen] = useState<string | null>(null);
+  // Two independent notepads: tadabbur (Quran journal → log.reflection)
+  // and "Reflect on today" (→ log.dayNote). They must never share a field.
+  const [tadabburNote, setTadabburNote] = useState(log.reflection ?? "");
+  const [dayNote, setDayNote] = useState(log.dayNote ?? "");
 
   useEffect(() => {
-    setNote(log.reflection ?? "");
+    setTadabburNote(log.reflection ?? "");
+    setDayNote(log.dayNote ?? "");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [log.date]);
 
@@ -41,11 +45,19 @@ export function TasksList({ log, date, profile, onChange }: Props) {
     });
   };
 
-  const saveNote = (value: string) => {
+  const saveTadabburNote = (value: string) => {
     onChange({
       ...log,
       reflection: value,
       tasks: { ...log.tasks, tadabbur: value.trim().length > 0 },
+    });
+  };
+
+  const saveDayNote = (value: string) => {
+    onChange({
+      ...log,
+      dayNote: value,
+      tasks: { ...log.tasks, reflection: value.trim().length > 0 },
     });
   };
 
@@ -114,12 +126,12 @@ export function TasksList({ log, date, profile, onChange }: Props) {
                     </button>
                   </span>
                 )}
-                {task.id === "tadabbur" && (
+                {(task.id === "tadabbur" || task.id === "reflection") && (
                   <button
-                    onClick={() => setNotesOpen(!notesOpen)}
-                    aria-expanded={notesOpen}
+                    onClick={() => setNotesOpen(notesOpen === task.id ? null : task.id)}
+                    aria-expanded={notesOpen === task.id}
                     className={`shrink-0 flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider px-2 py-1.5 rounded-md transition-colors ${
-                      notesOpen ? "bg-gold/15 text-gold" : "text-zinc-400 hover:text-gold"
+                      notesOpen === task.id ? "bg-gold/15 text-gold" : "text-zinc-400 hover:text-gold"
                     }`}
                   >
                     <PenLine className="size-3" />
@@ -141,13 +153,25 @@ export function TasksList({ log, date, profile, onChange }: Props) {
                   </button>
                 )}
               </div>
-              {task.id === "tadabbur" && notesOpen && (
+              {task.id === "tadabbur" && notesOpen === "tadabbur" && (
                 <div className="border-t border-black/5 px-4 py-3">
                   <textarea
-                    value={note}
-                    onChange={(e) => setNote(e.target.value)}
-                    onBlur={() => saveNote(note)}
+                    value={tadabburNote}
+                    onChange={(e) => setTadabburNote(e.target.value)}
+                    onBlur={() => saveTadabburNote(tadabburNote)}
                     placeholder={t("tadabbur.placeholder")}
+                    rows={4}
+                    className="w-full text-sm rounded-lg border border-zinc-200 bg-white p-3 outline-none focus:border-gold resize-y"
+                  />
+                </div>
+              )}
+              {task.id === "reflection" && notesOpen === "reflection" && (
+                <div className="border-t border-black/5 px-4 py-3">
+                  <textarea
+                    value={dayNote}
+                    onChange={(e) => setDayNote(e.target.value)}
+                    onBlur={() => saveDayNote(dayNote)}
+                    placeholder={t("reflect.placeholder")}
                     rows={4}
                     className="w-full text-sm rounded-lg border border-zinc-200 bg-white p-3 outline-none focus:border-gold resize-y"
                   />
