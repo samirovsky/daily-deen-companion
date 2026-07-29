@@ -13,8 +13,10 @@ import {
   READER_THEMES,
   readerSettings,
   readerSourceId,
+  resolveReaderTheme,
   startReaderPlayback,
   useEstimatedAyah,
+  type ReaderPalette,
 } from "@/components/QuranReader";
 import { ArrowLeft } from "lucide-react";
 
@@ -36,10 +38,13 @@ function ReadPage() {
   // Settings live in localStorage; adopt them after mount so the hydrated
   // markup matches what the server rendered.
   const [settings, setSettings] = useState({ ...DEFAULT_READER });
+  const [palette, setPalette] = useState<ReaderPalette>("parchment");
   useEffect(() => {
-    setSettings(readerSettings());
+    const s = readerSettings();
+    setSettings(s);
+    setPalette(resolveReaderTheme(s.theme));
   }, []);
-  const theme = READER_THEMES[settings.theme];
+  const theme = READER_THEMES[palette];
   const info = surahByNumber(surahNum);
   const [ayat, setAyat] = useState<string[] | null>(null);
   const currentRef = useRef<HTMLSpanElement>(null);

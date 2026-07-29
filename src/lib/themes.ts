@@ -7,6 +7,11 @@
 // background is kept high enough to read comfortably in every one.
 export type AppThemeKey = "sanctuary" | "midnight" | "olive" | "azure";
 
+// Day / night is a MODE, separate from the palette choice. "auto" follows the
+// device's colour-scheme preference. Night applies the midnight palette; day
+// applies the user's chosen light palette.
+export type Appearance = "day" | "night" | "auto";
+
 export interface AppTheme {
   key: AppThemeKey;
   // oklch values, matching how styles.css declares the palette.
@@ -87,11 +92,49 @@ export function themeFor(key: AppThemeKey | undefined): AppTheme {
   return APP_THEMES.find((t) => t.key === key) ?? APP_THEMES[0];
 }
 
-// Writes the palette onto the document root. Applied after mount only —
-// touching this during render would diverge from the server's markup.
+export const LIGHT_THEMES = APP_THEMES.filter((t) => !t.dark);
+
+export function systemPrefersDark(): boolean {
+  if (typeof window === "undefined" || !window.matchMedia) return false;
+  return window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
+
+export function resolveDark(appearance: Appearance | undefined): boolean {
+  if (appearance === "night") return true;
+  if (appearance === "day") return false;
+  return systemPrefersDark(); // auto (and undefined → auto)
+}
+
+// The palette that should actually be on screen for a given profile state:
+// night mode always renders the dark palette; day mode renders the chosen
+// light palette (a stored "midnight" palette choice from before modes existed
+// counts as asking for night).
+export function effectiveTheme(
+  appearance: Appearance | undefined,
+  palette: AppThemeKey | undefined,
+): AppTheme {
+  const wantsNight = resolveDark(appearance) || (appearance == null && palette === "midnight");
+  if (wantsNight) return APP_THEMES.find((t) => t.dark)!;
+  const chosen = themeFor(palette);
+  return chosen.dark ? APP_THEMES[0] : chosen;
+}
+
+// Writes the resolved palette onto the document root. Applied after mount
+// only — touching this during render would diverge from the server's markup.
+export function applyAppearance(
+  appearance: Appearance | undefined,
+  palette: AppThemeKey | undefined,
+) {
+  applyTheme(effectiveTheme(appearance, palette));
+}
+
+// Backwards-compatible entry point (palette only).
 export function applyAppTheme(key: AppThemeKey | undefined) {
+  applyTheme(effectiveTheme(undefined, key));
+}
+
+function applyTheme(theme: AppTheme) {
   if (typeof document === "undefined") return;
-  const theme = themeFor(key);
   const root = document.documentElement;
   root.style.setProperty("--sanctuary-ink", theme.ink);
   root.style.setProperty("--sanctuary-sand", theme.sand);

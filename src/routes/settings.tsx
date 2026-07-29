@@ -18,7 +18,7 @@ import { ALL_TASK_IDS, CORE_TASK_IDS } from "@/lib/tasks";
 import { RECITERS } from "@/lib/recitation";
 import { FeedbackDialog } from "@/components/FeedbackDialog";
 import { DEFAULT_READER, READER_THEMES } from "@/components/QuranReader";
-import { APP_THEMES, DEFAULT_APP_THEME, applyAppTheme } from "@/lib/themes";
+import { DEFAULT_APP_THEME, LIGHT_THEMES, applyAppearance } from "@/lib/themes";
 import { TEMPLATE_KEYS } from "@/lib/tadabbur-templates";
 import { SURAHS, surahByNumber, type QuranUnit } from "@/lib/quran-data";
 import {
@@ -269,15 +269,34 @@ function SettingsPage() {
         <Section title={t("theme.section")} icon={<Palette className="size-4" />}>
           <div className="space-y-3">
             <p className="text-xs text-zinc-500">{t("theme.desc")}</p>
+            <div className="grid grid-cols-3 gap-2">
+              {(["day", "night", "auto"] as const).map((m) => {
+                const active = (profile.appearance ?? "auto") === m;
+                return (
+                  <button
+                    key={m}
+                    onClick={() => {
+                      update({ appearance: m });
+                      applyAppearance(m, profile.appTheme); // live, no reload
+                    }}
+                    className={`h-10 rounded-lg text-sm font-medium ${
+                      active ? "bg-ink text-sand" : "bg-surface border border-surface text-zinc-600"
+                    }`}
+                  >
+                    {t(`mode.${m}`)}
+                  </button>
+                );
+              })}
+            </div>
             <div className="grid grid-cols-2 gap-2">
-              {APP_THEMES.map((th) => {
+              {LIGHT_THEMES.map((th) => {
                 const active = (profile.appTheme ?? DEFAULT_APP_THEME) === th.key;
                 return (
                   <button
                     key={th.key}
                     onClick={() => {
                       update({ appTheme: th.key });
-                      applyAppTheme(th.key); // live, no reload
+                      applyAppearance(profile.appearance, th.key); // live, no reload
                     }}
                     className={`p-3 rounded-lg border text-start ${
                       active ? "border-gold ring-1 ring-gold/40" : "border-surface"
@@ -324,17 +343,21 @@ function SettingsPage() {
         <Section title={t("reader.settings")} icon={<BookOpen className="size-4" />}>
           <div className="space-y-4">
             <Field label={t("reader.theme")}>
-              <div className="grid grid-cols-3 gap-2">
-                {(Object.keys(READER_THEMES) as (keyof typeof READER_THEMES)[]).map((k) => (
+              <div className="grid grid-cols-2 gap-2">
+                {(["auto", ...Object.keys(READER_THEMES)] as ("auto" | keyof typeof READER_THEMES)[]).map((k) => (
                   <button
                     key={k}
                     onClick={() => updateReader({ theme: k })}
                     className={`h-12 rounded-lg text-xs font-medium border ${
                       reader.theme === k ? "border-gold ring-1 ring-gold/40" : "border-surface"
                     }`}
-                    style={{ background: READER_THEMES[k].bg, color: READER_THEMES[k].text }}
+                    style={
+                      k === "auto"
+                        ? undefined
+                        : { background: READER_THEMES[k].bg, color: READER_THEMES[k].text }
+                    }
                   >
-                    {t(`theme.${k}`)}
+                    {k === "auto" ? t("mode.followApp") : t(`theme.${k}`)}
                   </button>
                 ))}
               </div>

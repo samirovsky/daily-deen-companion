@@ -44,6 +44,10 @@ const en: Record<string, string> = {
   "admin.noFeedback": "No feedback yet.",
 
   "theme.section": "App theme",
+  "mode.day": "Day",
+  "mode.night": "Night",
+  "mode.auto": "Auto",
+  "mode.followApp": "Follow app",
   "theme.desc": "Restyles the whole app. The Quran reader keeps its own reading palette.",
   "theme.sanctuary": "Sanctuary",
   "theme.midnight": "Midnight",
@@ -323,6 +327,10 @@ const fr: Record<string, string> = {
   "admin.noFeedback": "Aucun retour pour l'instant.",
 
   "theme.section": "Thème de l'application",
+  "mode.day": "Jour",
+  "mode.night": "Nuit",
+  "mode.auto": "Auto",
+  "mode.followApp": "Suivre l'app",
   "theme.desc":
     "Change le style de toute l'application. Le lecteur du Coran garde sa propre palette de lecture.",
   "theme.sanctuary": "Sanctuaire",
@@ -604,6 +612,10 @@ const ar: Record<string, string> = {
   "admin.noFeedback": "لا توجد ملاحظات بعد.",
 
   "theme.section": "مظهر التطبيق",
+  "mode.day": "نهاري",
+  "mode.night": "ليلي",
+  "mode.auto": "تلقائي",
+  "mode.followApp": "حسب التطبيق",
   "theme.desc": "يغيّر مظهر التطبيق بالكامل. يحتفظ قارئ القرآن بألوان القراءة الخاصة به.",
   "theme.sanctuary": "السكينة",
   "theme.midnight": "منتصف الليل",

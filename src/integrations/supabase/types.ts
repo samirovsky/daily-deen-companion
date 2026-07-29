@@ -152,6 +152,7 @@ export type Database = {
           reciter: string | null
           surah_goals: Json | null
           app_theme: string | null
+          appearance: string | null
           tadabbur_template: string | null
           updated_at: string
         }
@@ -175,6 +176,7 @@ export type Database = {
           reciter?: string | null
           surah_goals?: Json | null
           app_theme?: string | null
+          appearance?: string | null
           tadabbur_template?: string | null
           updated_at?: string
         }
@@ -198,6 +200,7 @@ export type Database = {
           reciter?: string | null
           surah_goals?: Json | null
           app_theme?: string | null
+          appearance?: string | null
           tadabbur_template?: string | null
           updated_at?: string
         }

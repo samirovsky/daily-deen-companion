@@ -148,7 +148,7 @@ export interface Profile {
   language?: "en" | "fr" | "ar";
   quranUnit?: "juz" | "ayat" | "surah";
   readerSettings?: {
-    theme: "parchment" | "night" | "sepia";
+    theme: "auto" | "parchment" | "night" | "sepia"; // auto = follow the app day/night mode
     fontSize: number; // px, 20-40
     stripLines: number; // 2-6
     scrollStep: number; // 1-3 ayat per scroll advance
@@ -157,6 +157,7 @@ export interface Profile {
   practicePreset?: PracticePreset;
   tadabburTemplate?: "blank" | "reflect" | "apply" | "gratitude";
   appTheme?: "sanctuary" | "midnight" | "olive" | "azure";
+  appearance?: "day" | "night" | "auto";
   // null/undefined = the default core task set
   enabledTasks?: string[] | null;
   reciter?: "sudais" | "dossari" | "muaiqly";

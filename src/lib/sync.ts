@@ -77,6 +77,7 @@ function profileRow() {
     reader_settings: (p.readerSettings ?? null) as never,
     tadabbur_template: p.tadabburTemplate ?? null,
     app_theme: p.appTheme ?? null,
+    appearance: p.appearance ?? null,
     enabled_tasks: (p.enabledTasks ?? null) as unknown as never,
     reciter: p.reciter ?? null,
   };
@@ -205,6 +206,7 @@ async function pull(): Promise<void> {
         readerSettings: (p.reader_settings as unknown as Profile["readerSettings"]) ?? undefined,
         tadabburTemplate: (p.tadabbur_template as Profile["tadabburTemplate"]) ?? undefined,
         appTheme: (p.app_theme as Profile["appTheme"]) ?? undefined,
+        appearance: (p.appearance as Profile["appearance"]) ?? undefined,
         enabledTasks: (p.enabled_tasks as unknown as Profile["enabledTasks"]) ?? undefined,
         reciter: (p.reciter as Profile["reciter"]) ?? undefined,
       };

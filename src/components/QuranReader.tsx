@@ -4,6 +4,7 @@ import { loadSurahText } from "@/lib/quran-text";
 import { surahByNumber } from "@/lib/quran-data";
 import { ayahAtProgress, ayahWeights } from "@/lib/quran-progress";
 import { loadProfile } from "@/lib/storage";
+import { resolveDark } from "@/lib/themes";
 import {
   DEFAULT_RECITER,
   RECITERS,
@@ -16,14 +17,16 @@ import { PlayButton } from "@/components/PlayButton";
 import { BookOpen } from "lucide-react";
 
 export interface ReaderSettings {
-  theme: "parchment" | "night" | "sepia";
+  // "auto" (the default) follows the app's day/night mode: parchment by day,
+  // night palette when the app is dark. Explicit choices override it.
+  theme: "auto" | "parchment" | "night" | "sepia";
   fontSize: number;
   stripLines: number;
   scrollStep: number;
 }
 
 export const DEFAULT_READER: ReaderSettings = {
-  theme: "parchment",
+  theme: "auto",
   fontSize: 28,
   stripLines: 4,
   scrollStep: 1,
@@ -33,9 +36,21 @@ export function readerSettings(): ReaderSettings {
   return { ...DEFAULT_READER, ...(loadProfile().readerSettings ?? {}) };
 }
 
+// The palette the reader should actually use right now.
+export function resolveReaderTheme(setting: ReaderSettings["theme"]): ReaderPalette {
+  if (setting !== "auto") return setting;
+  const profile = loadProfile();
+  return resolveDark(profile.appearance) ||
+    (profile.appearance == null && profile.appTheme === "midnight")
+    ? "night"
+    : "parchment";
+}
+
+export type ReaderPalette = "parchment" | "night" | "sepia";
+
 // Reader-only palettes, layered on top of the app-wide theme.
 export const READER_THEMES: Record<
-  ReaderSettings["theme"],
+  ReaderPalette,
   { bg: string; text: string; dim: string; highlight: string; word: string }
 > = {
   parchment: {
@@ -109,7 +124,7 @@ function FlowingSurah({
 }: {
   ayat: string[];
   currentAyah: number;
-  theme: (typeof READER_THEMES)[ReaderSettings["theme"]];
+  theme: (typeof READER_THEMES)[ReaderPalette];
   fontSize: number;
   currentRef: React.RefObject<HTMLSpanElement | null>;
 }) {
@@ -156,10 +171,13 @@ export function QuranReaderStrip({ surah }: { surah: number }) {
   const { t } = useI18n();
   const playback = usePlayback();
   const [settings, setSettings] = useState<ReaderSettings>({ ...DEFAULT_READER });
+  const [palette, setPalette] = useState<ReaderPalette>("parchment");
   useEffect(() => {
-    setSettings(readerSettings());
+    const s = readerSettings();
+    setSettings(s);
+    setPalette(resolveReaderTheme(s.theme));
   }, []);
-  const theme = READER_THEMES[settings.theme];
+  const theme = READER_THEMES[palette];
   const info = surahByNumber(surah);
   const [ayat, setAyat] = useState<string[] | null>(null);
   const boxRef = useRef<HTMLDivElement>(null);

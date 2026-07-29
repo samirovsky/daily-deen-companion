@@ -12,9 +12,9 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { I18nProvider } from "../lib/i18n";
-import { initSync } from "../lib/sync";
+import { REMOTE_SYNC_EVENT, initSync } from "../lib/sync";
 import { initReporting, report } from "../lib/reporting";
-import { applyAppTheme } from "../lib/themes";
+import { applyAppearance } from "../lib/themes";
 import { loadProfile } from "../lib/storage";
 
 function NotFoundComponent() {
@@ -138,7 +138,16 @@ function RootComponent() {
     initSync();
     // After mount only: writing CSS variables during render would diverge
     // from the server-rendered markup.
-    applyAppTheme(loadProfile().appTheme);
+    const applyFromProfile = () => {
+      const p = loadProfile();
+      applyAppearance(p.appearance, p.appTheme);
+    };
+    applyFromProfile();
+    // Auto mode follows the device: re-apply when the system scheme flips
+    // (sunset, or the user toggling dark mode), and after a cloud restore.
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    media.addEventListener?.("change", applyFromProfile);
+    window.addEventListener(REMOTE_SYNC_EVENT, applyFromProfile);
     // Marks the app as interactive: React has hydrated and event handlers are
     // attached. Acceptance tests wait for this before interacting, and it is a
     // useful signal when debugging "my tap did nothing" reports.
