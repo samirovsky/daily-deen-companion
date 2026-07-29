@@ -61,6 +61,11 @@ export function isDhulHijjah(d: Date): boolean {
   return gregorianToHijri(d).month === 12;
 }
 
+export function hijriToGregorian(year: number, month: number, day: number): Date {
+  const g = toGregorian(year, month, day);
+  return new Date(g.gy, g.gm - 1, g.gd);
+}
+
 export function daysUntilNextRamadan(from: Date = new Date()): number {
   const h = gregorianToHijri(from);
   let year = h.year;

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import type { DailyLog, Profile } from "@/lib/storage";
+import type { DailyLog, LogUpdate, Profile } from "@/lib/storage";
 import { tasksForDate } from "@/lib/tasks";
 import { useI18n } from "@/lib/i18n";
 import { GuidancePanel } from "@/components/GuidancePanel";
@@ -10,7 +10,7 @@ interface Props {
   log: DailyLog;
   date: Date;
   profile: Profile;
-  onChange: (log: DailyLog) => void;
+  onChange: (next: LogUpdate) => void;
 }
 
 export function TasksList({ log, date, profile, onChange }: Props) {
@@ -30,35 +30,32 @@ export function TasksList({ log, date, profile, onChange }: Props) {
   }, [log.date]);
 
   const toggle = (id: string) => {
-    onChange({ ...log, tasks: { ...log.tasks, [id]: !log.tasks[id] } });
+    onChange((prev) => ({ ...prev, tasks: { ...prev.tasks, [id]: !prev.tasks[id] } }));
   };
 
   // Nafilah rak'at: always an even count, stepping by 2. The task
   // auto-completes once at least one pair (2 rak'at) is recorded.
   const stepNafilah = (delta: number) => {
-    const current = log.nafilahRakat ?? 0;
-    const next = Math.max(0, current + delta);
-    onChange({
-      ...log,
-      nafilahRakat: next,
-      tasks: { ...log.tasks, nafilah: next >= 2 },
+    onChange((prev) => {
+      const next = Math.max(0, (prev.nafilahRakat ?? 0) + delta);
+      return { ...prev, nafilahRakat: next, tasks: { ...prev.tasks, nafilah: next >= 2 } };
     });
   };
 
   const saveTadabburNote = (value: string) => {
-    onChange({
-      ...log,
+    onChange((prev) => ({
+      ...prev,
       reflection: value,
-      tasks: { ...log.tasks, tadabbur: value.trim().length > 0 },
-    });
+      tasks: { ...prev.tasks, tadabbur: value.trim().length > 0 },
+    }));
   };
 
   const saveDayNote = (value: string) => {
-    onChange({
-      ...log,
+    onChange((prev) => ({
+      ...prev,
       dayNote: value,
-      tasks: { ...log.tasks, reflection: value.trim().length > 0 },
-    });
+      tasks: { ...prev.tasks, reflection: value.trim().length > 0 },
+    }));
   };
 
   return (

@@ -6,7 +6,17 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
+// Build-time app version for crash reports: Vercel exposes the commit SHA,
+// otherwise reports are tagged "dev".
+const APP_VERSION =
+  process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? process.env.APP_VERSION ?? "dev";
+
 export default defineConfig({
+  vite: {
+    define: {
+      "import.meta.env.VITE_APP_VERSION": JSON.stringify(APP_VERSION),
+    },
+  },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this

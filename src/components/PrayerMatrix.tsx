@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import type { DailyLog, PrayerState } from "@/lib/storage";
+import type { DailyLog, LogUpdate, PrayerState } from "@/lib/storage";
 import { completionPct, RAWATIB_PRAYERS } from "@/lib/storage";
 import { formatTime, getPrayerTimes, nextPrayer, type CalcMethodKey } from "@/lib/prayer-times";
 import type { Profile } from "@/lib/storage";
@@ -20,7 +20,7 @@ interface Props {
   log: DailyLog;
   date: Date;
   profile: Profile;
-  onChange: (log: DailyLog) => void;
+  onChange: (next: LogUpdate) => void;
 }
 
 const PRAYERS = ["fajr", "dhuhr", "asr", "maghrib", "isha"] as const;
@@ -43,13 +43,19 @@ export function PrayerMatrix({ log, date, profile, onChange }: Props) {
   const ramadan = isRamadan(date);
   const [guideOpen, setGuideOpen] = useState(false);
 
+  // Functional updates: a burst of taps must never build on a stale render.
   const toggle = (key: (typeof PRAYERS)[number], field: keyof PrayerState) => {
-    const p = { ...log.prayers, [key]: { ...log.prayers[key], [field]: !log.prayers[key][field] } };
-    onChange({ ...log, prayers: p });
+    onChange((prev) => ({
+      ...prev,
+      prayers: { ...prev.prayers, [key]: { ...prev.prayers[key], [field]: !prev.prayers[key][field] } },
+    }));
   };
 
   const toggleExtra = (key: "duha" | "witr" | "tahajjud" | "taraweeh") => {
-    onChange({ ...log, prayers: { ...log.prayers, [key]: !log.prayers[key] } });
+    onChange((prev) => ({
+      ...prev,
+      prayers: { ...prev.prayers, [key]: !prev.prayers[key] },
+    }));
   };
 
   const formatMins = (m: number): string => {

@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { BottomNav } from "@/components/BottomNav";
 import {
+  defaultProfile,
   loadProfile,
   saveProfile,
   type PracticePreset,
@@ -15,6 +16,7 @@ import { LANGS, useI18n, type Lang } from "@/lib/i18n";
 import { PRESETS, applyPreset } from "@/lib/presets";
 import { ALL_TASK_IDS, CORE_TASK_IDS } from "@/lib/tasks";
 import { RECITERS } from "@/lib/recitation";
+import { FeedbackDialog } from "@/components/FeedbackDialog";
 import { DEFAULT_READER, READER_THEMES } from "@/components/QuranReader";
 import { SURAHS, surahByNumber, type QuranUnit } from "@/lib/quran-data";
 import {
@@ -27,7 +29,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { MapPin, Bell, Globe, LogOut, LogIn, Check, BookOpen, ListChecks, Mic, Sparkles, X } from "lucide-react";
+import { MapPin, Bell, Globe, LogOut, LogIn, Check, BookOpen, ListChecks, Mic, MessageSquarePlus, ShieldCheck, Sparkles, X } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 
 const QURAN_UNITS: QuranUnit[] = ["juz", "ayat", "surah"];
@@ -51,9 +53,16 @@ export const Route = createFileRoute("/settings")({
 
 function SettingsPage() {
   const { t, lang, locale, setLang } = useI18n();
-  const [profile, setProfile] = useState<Profile>(() => loadProfile());
+  // SSR-identical initial state; stored settings are adopted after mount.
+  const [profile, setProfile] = useState<Profile>(() => defaultProfile());
+
+  useEffect(() => {
+    setProfile(loadProfile());
+  }, []);
   const [session, setSession] = useState<Session | null>(null);
   const [notifStatus, setNotifStatus] = useState<string>("");
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [pendingPreset, setPendingPreset] = useState<PracticePreset | null>(null);
   const [goalSurah, setGoalSurah] = useState<number>(67);
   const [goalCadence, setGoalCadence] = useState<"daily" | "weekly">("daily");
@@ -64,6 +73,15 @@ function SettingsPage() {
     const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
     return () => sub.subscription.unsubscribe();
   }, []);
+
+  // Admin status comes from the database (RLS-backed), not a client guess.
+  useEffect(() => {
+    if (!session) {
+      setIsAdmin(false);
+      return;
+    }
+    supabase.rpc("is_admin").then(({ data }) => setIsAdmin(data === true));
+  }, [session]);
 
   const update = (partial: Partial<Profile>) => {
     const next = { ...profile, ...partial };
@@ -175,6 +193,7 @@ function SettingsPage() {
               return (
                 <div
                   key={p.key}
+                  data-testid={`preset-${p.key}`}
                   className={`flex items-center gap-3 p-3 rounded-lg border ${
                     current ? "border-gold/40 bg-gold/5" : "border-zinc-200 bg-white"
                   }`}
@@ -493,6 +512,27 @@ function SettingsPage() {
           </div>
         </Section>
 
+        <Section title={t("feedback.section")} icon={<MessageSquarePlus className="size-4" />}>
+          <div className="space-y-3">
+            <p className="text-xs text-zinc-500">{t("feedback.sectionDesc")}</p>
+            <button
+              onClick={() => setFeedbackOpen(true)}
+              className="w-full h-10 rounded-lg bg-ink text-sand text-sm font-medium"
+            >
+              {t("feedback.cta")}
+            </button>
+            {isAdmin && (
+              <Link
+                to="/admin"
+                className="w-full h-10 rounded-lg border border-gold/30 bg-gold/10 text-gold text-sm font-medium flex items-center justify-center gap-2"
+              >
+                <ShieldCheck className="size-4" />
+                {t("admin.open")}
+              </Link>
+            )}
+          </div>
+        </Section>
+
         <Section title={t("settings.account")}>
           {session ? (
             <div className="space-y-3">
@@ -521,6 +561,8 @@ function SettingsPage() {
           )}
         </Section>
       </main>
+
+      <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} />
 
       <AlertDialog open={pendingPreset != null} onOpenChange={(o) => !o && setPendingPreset(null)}>
         <AlertDialogContent>

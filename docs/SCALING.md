@@ -63,6 +63,55 @@ Execution Time: 0.085 ms
 | Deployed page latency (edge cache HIT) | p50 58 ms, p95 115 ms (30 samples) |
 | Hashed assets | `max-age=31536000, immutable` |
 
+## Load test results (2026-07-29)
+
+Measured with the k6 scripts in `tests/load/`, run manually from one home
+connection in France against production. These are bounded runs; see
+`tests/load/README.md` for what each costs.
+
+**A. Page path — 20 virtual users, 30 s, 5 routes** (`tests/load/cdn.js`)
+
+| Metric | Result | Threshold |
+|---|---|---|
+| Requests | 500, 0 failed | error rate < 1 % ✅ |
+| Edge cache hit rate | **100 %** (500/500) | > 90 % ✅ |
+| Latency | median 89 ms, p95 **328 ms**, max 889 ms | p95 < 500 ms ✅ |
+| Transfer | 10 MB total | — |
+
+Every request was served from the Vercel edge cache; no function ran. The
+p95 here is higher than the 115 ms measured with sequential requests earlier
+because it includes TLS and DNS setup for 20 concurrent clients on a
+residential link — it measures the client's experience, not edge compute.
+
+**B. Write path — 5 virtual users, 30 s, one batched upsert per 4 s**
+(`tests/load/write-path.js`, against a synthetic account, deleted afterwards)
+
+| Metric | Result | Threshold |
+|---|---|---|
+| Batched upserts | 40 (~120 rows), 0 failed | error rate < 1 % ✅ |
+| Upsert latency | median 128 ms, p95 **214 ms** | p95 < 1000 ms ✅ |
+| Transfer | 79 KB sent | — |
+
+This exercises the same request shape `src/lib/sync.ts` produces, at the
+per-user write rate this document projects.
+
+### What these results do and do not show
+
+They show that **page serving is absorbed by the CDN** (100 % hit rate, no
+function invocations) and that **each user's database traffic is a small,
+constant number of batched writes** that Postgres answers in ~130 ms at the
+projected rate. Those two properties are what make the architecture scale:
+adding users adds cached edge reads, not compute, and per-user write volume
+stays flat regardless of how much someone taps.
+
+They do **not** demonstrate a specific population capacity. A run bounded at
+20 virtual users is evidence about latency and cache behaviour under
+concurrency — nothing more. No test performed here validates the app for
+millions, let alone billions, of simultaneous users, and this document does
+not claim it does. The honest ceiling is the one described below: a single
+Supabase Postgres instance, whose limits and mitigation path are stated in
+"The next bottlenecks".
+
 ## Expected cost by scale
 
 Assumptions: ~2 sessions/DAU/day, ~5–10 batched writes/DAU/day, page HTML

@@ -2,14 +2,7 @@
 // Religious texts (Quran, hadith, duas, adhkar, tasbeeh phrases) are NEVER
 // translated — they always render in their original Arabic. Only UI chrome
 // and the translation line accompanying religious content switch language.
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { loadProfile, saveProfile } from "./storage";
 
 export type Lang = "en" | "fr" | "ar";
@@ -21,6 +14,35 @@ export const LANGS: { key: Lang; label: string }[] = [
 ];
 
 const en: Record<string, string> = {
+  "feedback.cta": "Send feedback",
+  "feedback.section": "Feedback & support",
+  "feedback.sectionDesc":
+    "Found a bug or have an idea? Tell me — it goes straight to the developer.",
+  "feedback.title": "Send feedback",
+  "feedback.desc": "Report a problem or suggest an improvement. No account needed.",
+  "feedback.bug": "Bug",
+  "feedback.idea": "Idea",
+  "feedback.other": "Other",
+  "feedback.message": "Your message",
+  "feedback.placeholder": "What happened, or what would you like to see?",
+  "feedback.contact": "Contact (optional)",
+  "feedback.contactHint": "Email, if you want a reply",
+  "feedback.send": "Send",
+  "feedback.close": "Close",
+  "feedback.thanks": "Thank you — your feedback has been received.",
+  "feedback.error": "Could not send. Please check your connection and try again.",
+  "admin.title": "Admin",
+  "admin.open": "Open admin panel",
+  "admin.denied": "This page is restricted.",
+  "admin.errors": "Errors",
+  "admin.feedback": "Feedback",
+  "admin.refresh": "Refresh",
+  "admin.openOnly": "Unresolved",
+  "admin.all": "All",
+  "admin.lastDays": "Last {n} days",
+  "admin.noErrors": "No error reports.",
+  "admin.noFeedback": "No feedback yet.",
+
   "nav.today": "Today",
   "nav.tasbeeh": "Tasbeeh",
   "nav.stats": "Stats",
@@ -91,7 +113,7 @@ const en: Record<string, string> = {
   "reader.fontSize": "Text size",
   "reader.stripLines": "Mini reader lines",
   "reader.scrollStep": "Scroll step",
-"guide.show": "Guide",
+  "guide.show": "Guide",
   "guide.why": "Why it matters",
   "guide.how": "How to perform it",
   "guide.listen": "Listen",
@@ -176,9 +198,11 @@ const en: Record<string, string> = {
   "preset.basic": "Basic",
   "preset.basicDesc": "Five prayers plus morning and evening adhkar",
   "preset.quran": "Quran-focused",
-  "preset.quranDesc": "Khatm in 30 days, Al-Kahf Friday, Al-Mulk daily, Al-Baqarah weekly, tadabbur journal",
+  "preset.quranDesc":
+    "Khatm in 30 days, Al-Kahf Friday, Al-Mulk daily, Al-Baqarah weekly, tadabbur journal",
   "preset.dhikr": "Dhikr-focused",
-  "preset.dhikrDesc": "All adhkar incl. after-salah, istighfar, salawat, tahlil and hawqala — plus your Quran goal",
+  "preset.dhikrDesc":
+    "All adhkar incl. after-salah, istighfar, salawat, tahlil and hawqala — plus your Quran goal",
   "preset.salat": "Salat-focused",
   "preset.salatDesc": "Fard and sunnah prayers, after-salah adhkar, and nafilah rak'at tracking",
   "preset.all": "All-focused",
@@ -194,8 +218,7 @@ const en: Record<string, string> = {
     "Get in-browser reminders for the five daily prayers and your morning, evening, and sleep adhkar. Keep this tab open for reminders to fire.",
   "settings.enabled": "Enabled",
   "settings.enableNotifs": "Enable notifications",
-  "settings.notifOk":
-    "Notifications enabled — prayer reminders and daily adhkar are scheduled.",
+  "settings.notifOk": "Notifications enabled — prayer reminders and daily adhkar are scheduled.",
   "settings.notifDenied": "Notifications denied. Enable them in your browser settings.",
   "settings.account": "Account",
   "settings.signedInAs": "Signed in as",
@@ -249,6 +272,35 @@ const en: Record<string, string> = {
 };
 
 const fr: Record<string, string> = {
+  "feedback.cta": "Envoyer un retour",
+  "feedback.section": "Retours et assistance",
+  "feedback.sectionDesc":
+    "Un bug ou une idée ? Dites-le — le message va directement au développeur.",
+  "feedback.title": "Envoyer un retour",
+  "feedback.desc": "Signalez un problème ou proposez une amélioration. Aucun compte requis.",
+  "feedback.bug": "Bug",
+  "feedback.idea": "Idée",
+  "feedback.other": "Autre",
+  "feedback.message": "Votre message",
+  "feedback.placeholder": "Que s'est-il passé, ou qu'aimeriez-vous voir ?",
+  "feedback.contact": "Contact (facultatif)",
+  "feedback.contactHint": "E-mail, si vous souhaitez une réponse",
+  "feedback.send": "Envoyer",
+  "feedback.close": "Fermer",
+  "feedback.thanks": "Merci — votre retour a bien été reçu.",
+  "feedback.error": "Envoi impossible. Vérifiez votre connexion et réessayez.",
+  "admin.title": "Administration",
+  "admin.open": "Ouvrir le panneau d'administration",
+  "admin.denied": "Cette page est réservée.",
+  "admin.errors": "Erreurs",
+  "admin.feedback": "Retours",
+  "admin.refresh": "Actualiser",
+  "admin.openOnly": "Non résolus",
+  "admin.all": "Tous",
+  "admin.lastDays": "{n} derniers jours",
+  "admin.noErrors": "Aucun rapport d'erreur.",
+  "admin.noFeedback": "Aucun retour pour l'instant.",
+
   "nav.today": "Aujourd'hui",
   "nav.tasbeeh": "Tasbih",
   "nav.stats": "Stats",
@@ -307,7 +359,7 @@ const fr: Record<string, string> = {
   "unit.ayat": "versets",
   "unit.surah": "sourates",
 
-    "guide.pause": "Pause",
+  "guide.pause": "Pause",
   "guide.stopHint": "Maintenir pour arrêter",
   "reader.open": "Mode lecture",
   "reader.ayahOf": "Verset {a} / {b}",
@@ -404,11 +456,14 @@ const fr: Record<string, string> = {
   "preset.basic": "Essentiel",
   "preset.basicDesc": "Les cinq prières plus les adhkar du matin et du soir",
   "preset.quran": "Axé Coran",
-  "preset.quranDesc": "Khatm en 30 jours, Al-Kahf le vendredi, Al-Mulk chaque jour, Al-Baqarah chaque semaine, journal de tadabbur",
+  "preset.quranDesc":
+    "Khatm en 30 jours, Al-Kahf le vendredi, Al-Mulk chaque jour, Al-Baqarah chaque semaine, journal de tadabbur",
   "preset.dhikr": "Axé dhikr",
-  "preset.dhikrDesc": "Tous les adhkar dont ceux d'après la salat, istighfar, salawat, tahlil et hawqala — plus votre objectif Coran",
+  "preset.dhikrDesc":
+    "Tous les adhkar dont ceux d'après la salat, istighfar, salawat, tahlil et hawqala — plus votre objectif Coran",
   "preset.salat": "Axé salat",
-  "preset.salatDesc": "Prières obligatoires et surérogatoires, adhkar après la salat et suivi des rak'at de nafila",
+  "preset.salatDesc":
+    "Prières obligatoires et surérogatoires, adhkar après la salat et suivi des rak'at de nafila",
   "preset.all": "Complet",
   "preset.allDesc": "Tout combiné : objectifs de Coran, de dhikr et de prière",
   "preset.current": "Actuel",
@@ -422,8 +477,7 @@ const fr: Record<string, string> = {
     "Recevez des rappels dans le navigateur pour les cinq prières quotidiennes et vos adhkar du matin, du soir et du coucher. Gardez cet onglet ouvert pour recevoir les rappels.",
   "settings.enabled": "Activées",
   "settings.enableNotifs": "Activer les notifications",
-  "settings.notifOk":
-    "Notifications activées — rappels de prière et adhkar quotidiens programmés.",
+  "settings.notifOk": "Notifications activées — rappels de prière et adhkar quotidiens programmés.",
   "settings.notifDenied":
     "Notifications refusées. Activez-les dans les réglages de votre navigateur.",
   "settings.account": "Compte",
@@ -478,6 +532,34 @@ const fr: Record<string, string> = {
 };
 
 const ar: Record<string, string> = {
+  "feedback.cta": "إرسال ملاحظة",
+  "feedback.section": "الملاحظات والدعم",
+  "feedback.sectionDesc": "وجدت خللًا أو لديك فكرة؟ أخبرنا — تصل الرسالة مباشرة إلى المطوّر.",
+  "feedback.title": "إرسال ملاحظة",
+  "feedback.desc": "أبلغ عن مشكلة أو اقترح تحسينًا. لا حاجة إلى حساب.",
+  "feedback.bug": "خلل",
+  "feedback.idea": "فكرة",
+  "feedback.other": "أخرى",
+  "feedback.message": "رسالتك",
+  "feedback.placeholder": "ماذا حدث، أو ما الذي تودّ رؤيته؟",
+  "feedback.contact": "وسيلة تواصل (اختياري)",
+  "feedback.contactHint": "بريد إلكتروني إن أردت ردًا",
+  "feedback.send": "إرسال",
+  "feedback.close": "إغلاق",
+  "feedback.thanks": "شكرًا لك — تم استلام ملاحظتك.",
+  "feedback.error": "تعذّر الإرسال. تحقق من اتصالك وحاول مجددًا.",
+  "admin.title": "لوحة الإدارة",
+  "admin.open": "فتح لوحة الإدارة",
+  "admin.denied": "هذه الصفحة مقيّدة.",
+  "admin.errors": "الأخطاء",
+  "admin.feedback": "الملاحظات",
+  "admin.refresh": "تحديث",
+  "admin.openOnly": "غير المعالجة",
+  "admin.all": "الكل",
+  "admin.lastDays": "آخر {n} يومًا",
+  "admin.noErrors": "لا توجد تقارير أخطاء.",
+  "admin.noFeedback": "لا توجد ملاحظات بعد.",
+
   "nav.today": "اليوم",
   "nav.tasbeeh": "التسبيح",
   "nav.stats": "الإحصائيات",
@@ -535,7 +617,7 @@ const ar: Record<string, string> = {
   "unit.ayat": "آية",
   "unit.surah": "سورة",
 
-    "guide.pause": "إيقاف مؤقت",
+  "guide.pause": "إيقاف مؤقت",
   "guide.stopHint": "اضغط مطولًا للإيقاف",
   "reader.open": "وضع القراءة",
   "reader.ayahOf": "الآية {a} / {b}",
@@ -630,9 +712,11 @@ const ar: Record<string, string> = {
   "preset.basic": "أساسي",
   "preset.basicDesc": "الصلوات الخمس مع أذكار الصباح والمساء",
   "preset.quran": "التركيز على القرآن",
-  "preset.quranDesc": "ختمة في ٣٠ يومًا، الكهف يوم الجمعة، الملك يوميًا، البقرة أسبوعيًا، دفتر التدبر",
+  "preset.quranDesc":
+    "ختمة في ٣٠ يومًا، الكهف يوم الجمعة، الملك يوميًا، البقرة أسبوعيًا، دفتر التدبر",
   "preset.dhikr": "التركيز على الذكر",
-  "preset.dhikrDesc": "جميع الأذكار ومنها أذكار بعد الصلاة، والاستغفار والصلاة على النبي والتهليل والحوقلة — مع هدف القرآن",
+  "preset.dhikrDesc":
+    "جميع الأذكار ومنها أذكار بعد الصلاة، والاستغفار والصلاة على النبي والتهليل والحوقلة — مع هدف القرآن",
   "preset.salat": "التركيز على الصلاة",
   "preset.salatDesc": "الفرائض والسنن وأذكار بعد الصلاة وتتبع ركعات النافلة",
   "preset.all": "شامل",

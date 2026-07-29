@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { DateHeader } from "@/components/DateHeader";
 import { PrayerMatrix } from "@/components/PrayerMatrix";
 import { QuranTracker } from "@/components/QuranTracker";
@@ -7,13 +7,23 @@ import { TasksList } from "@/components/TasksList";
 import { HadithCard } from "@/components/HadithCard";
 import { StreakStrip } from "@/components/StreakStrip";
 import { BottomNav } from "@/components/BottomNav";
-import { loadLog, loadProfile, saveLog, type DailyLog, type Profile } from "@/lib/storage";
+import {
+  defaultProfile,
+  emptyLog,
+  loadLog,
+  loadProfile,
+  saveLog,
+  type DailyLog,
+  type LogUpdate,
+  type Profile,
+} from "@/lib/storage";
 import { dateKey, daysUntilNextRamadan, isRamadan } from "@/lib/hijri";
 import { scheduleAll } from "@/lib/notifications";
 import { REMOTE_SYNC_EVENT } from "@/lib/sync";
 import { useI18n } from "@/lib/i18n";
+import { FeedbackDialog } from "@/components/FeedbackDialog";
 import { Link } from "@tanstack/react-router";
-import { MapPin } from "lucide-react";
+import { MapPin, MessageSquarePlus } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -35,10 +45,13 @@ export const Route = createFileRoute("/")({
 });
 
 function TodayPage() {
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const { t } = useI18n();
   const [date] = useState(() => new Date());
-  const [log, setLog] = useState<DailyLog>(() => loadLog(dateKey(new Date())));
-  const [profile, setProfile] = useState<Profile>(() => loadProfile());
+  // Start from the server-rendered state so hydration matches exactly; the
+  // effect below swaps in the stored log and profile right after mount.
+  const [log, setLog] = useState<DailyLog>(() => emptyLog(dateKey(new Date())));
+  const [profile, setProfile] = useState<Profile>(() => defaultProfile());
 
   useEffect(() => {
     setLog(loadLog(dateKey(date)));
@@ -59,10 +72,24 @@ function TodayPage() {
     scheduleAll(profile);
   }, [profile]);
 
-  const update = (next: DailyLog) => {
-    setLog(next);
-    saveLog(next);
+  // Rapid successive taps (five prayers in a second) must not overwrite each
+  // other. React's queued updater always receives the latest state, so each
+  // toggle builds on the previous one even when several land before a render.
+  // Persistence happens in an effect — never as a side effect inside the
+  // updater, which React may invoke more than once.
+  const dirty = useRef(false);
+  const update = (next: LogUpdate) => {
+    setLog((prev) => {
+      dirty.current = true;
+      return typeof next === "function" ? next(prev) : next;
+    });
   };
+
+  useEffect(() => {
+    if (!dirty.current) return;
+    dirty.current = false;
+    saveLog(log);
+  }, [log]);
 
   const ramadan = isRamadan(date);
   const untilRamadan = daysUntilNextRamadan(date);
@@ -112,8 +139,18 @@ function TodayPage() {
             </div>
           </div>
         )}
+
+        {/* Unobtrusive feedback entry point at the end of the day's list. */}
+        <button
+          onClick={() => setFeedbackOpen(true)}
+          className="w-full flex items-center justify-center gap-1.5 py-3 text-[11px] text-zinc-400 hover:text-gold transition-colors"
+        >
+          <MessageSquarePlus className="size-3.5" />
+          {t("feedback.cta")}
+        </button>
       </main>
 
+      <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} />
       <BottomNav />
     </div>
   );

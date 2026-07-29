@@ -14,6 +14,96 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_emails: {
+        Row: { email: string }
+        Insert: { email: string }
+        Update: { email?: string }
+        Relationships: []
+      }
+      error_reports: {
+        Row: {
+          app_version: string | null
+          created_at: string
+          id: string
+          kind: string
+          lang: string | null
+          message: string
+          resolved: boolean
+          route: string | null
+          snapshot: Json
+          stack: string | null
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          app_version?: string | null
+          created_at?: string
+          id?: string
+          kind: string
+          lang?: string | null
+          message: string
+          resolved?: boolean
+          route?: string | null
+          snapshot?: Json
+          stack?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          app_version?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          lang?: string | null
+          message?: string
+          resolved?: boolean
+          route?: string | null
+          snapshot?: Json
+          stack?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      feedback: {
+        Row: {
+          app_version: string | null
+          category: string
+          contact: string | null
+          created_at: string
+          id: string
+          lang: string | null
+          message: string
+          resolved: boolean
+          route: string | null
+          user_id: string | null
+        }
+        Insert: {
+          app_version?: string | null
+          category: string
+          contact?: string | null
+          created_at?: string
+          id?: string
+          lang?: string | null
+          message: string
+          resolved?: boolean
+          route?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          app_version?: string | null
+          category?: string
+          contact?: string | null
+          created_at?: string
+          id?: string
+          lang?: string | null
+          message?: string
+          resolved?: boolean
+          route?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       daily_logs: {
         Row: {
           created_at: string
@@ -49,6 +139,7 @@ export type Database = {
           display_name: string | null
           enabled_tasks: Json | null
           id: string
+          is_admin: boolean
           language: string | null
           latitude: number | null
           longitude: number | null
@@ -69,6 +160,7 @@ export type Database = {
           display_name?: string | null
           enabled_tasks?: Json | null
           id: string
+          is_admin?: boolean
           language?: string | null
           latitude?: number | null
           longitude?: number | null
@@ -89,6 +181,7 @@ export type Database = {
           display_name?: string | null
           enabled_tasks?: Json | null
           id?: string
+          is_admin?: boolean
           language?: string | null
           latitude?: number | null
           longitude?: number | null
@@ -109,7 +202,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      is_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never

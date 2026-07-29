@@ -13,6 +13,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { I18nProvider } from "../lib/i18n";
 import { initSync } from "../lib/sync";
+import { initReporting, report } from "../lib/reporting";
 
 function NotFoundComponent() {
   return (
@@ -41,6 +42,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   const router = useRouter();
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
+    report("boundary", error, { boundary: "tanstack_root_error_component" });
   }, [error]);
 
   return (
@@ -130,7 +132,12 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   useEffect(() => {
+    initReporting();
     initSync();
+    // Marks the app as interactive: React has hydrated and event handlers are
+    // attached. Acceptance tests wait for this before interacting, and it is a
+    // useful signal when debugging "my tap did nothing" reports.
+    document.documentElement.dataset.hydrated = "true";
   }, []);
 
   return (

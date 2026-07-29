@@ -1,24 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
-import type { DailyLog, Profile } from "@/lib/storage";
+import type { DailyLog, LogUpdate, Profile } from "@/lib/storage";
 import { loadAllLogs } from "@/lib/storage";
 import { QURAN_TOTALS, type QuranUnit } from "@/lib/quran-data";
+import { dailyTarget, fractionOf, quranTotals } from "@/lib/quran-progress";
 import { useI18n } from "@/lib/i18n";
 import { BookOpen } from "lucide-react";
 
 interface Props {
   log: DailyLog;
   profile: Profile;
-  onChange: (log: DailyLog) => void;
-}
-
-// Every log normalizes to a fraction of the whole Quran, so historical
-// pages-based logs (out of 604) and new juz/ayat/surah logs add up in one
-// khatm total without any data migration.
-function fractionOf(log: DailyLog): number {
-  const q = log.quran;
-  if (!q) return 0;
-  if (q.amount != null && q.unit) return q.amount / QURAN_TOTALS[q.unit];
-  return (q.pagesRead || 0) / QURAN_TOTALS.pages;
+  onChange: (next: LogUpdate) => void;
 }
 
 export function QuranTracker({ log, profile, onChange }: Props) {
@@ -37,35 +28,29 @@ export function QuranTracker({ log, profile, onChange }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [unit, log.date]);
 
+  // Totals come from localStorage, which the server cannot see. Computing
+  // them during the first render would make the hydrated markup differ from
+  // the server's and force React to regenerate the tree.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
   const totals = useMemo(() => {
-    const all = loadAllLogs();
+    if (!mounted) return { monthUnits: 0, lifetimeUnits: 0, khatms: 0, currentUnits: 0, pct: 0 };
     const monthStart = new Date();
     monthStart.setDate(1);
     monthStart.setHours(0, 0, 0, 0);
-    const monthFrac = all
-      .filter((l) => new Date(l.date) >= monthStart)
-      .reduce((s, l) => s + fractionOf(l), 0);
-    const lifetimeFrac = all.reduce((s, l) => s + fractionOf(l), 0);
-    const khatms = Math.floor(lifetimeFrac);
-    const currentFrac = lifetimeFrac - khatms;
-    return {
-      monthUnits: Math.round(monthFrac * total),
-      lifetimeUnits: Math.round(lifetimeFrac * total),
-      khatms,
-      currentUnits: Math.round(currentFrac * total),
-      pct: Math.min(100, Math.round(currentFrac * 100)),
-    };
-  }, [log, total]);
+    return quranTotals(loadAllLogs(), unit, monthStart);
+  }, [log, unit, mounted]);
 
-  const dailyTarget = Math.max(1, Math.ceil(total / profile.quranGoalDays));
-  const remaining = Math.max(0, dailyTarget - todayAmount);
+  const target = dailyTarget(unit, profile.quranGoalDays);
+  const remaining = Math.max(0, target - todayAmount);
   const unitLabel = t(`unit.${unit}`);
 
   const commit = (val: number) => {
-    onChange({
-      ...log,
-      quran: { ...log.quran, amount: Math.max(0, val), unit },
-    });
+    onChange((prev) => ({
+      ...prev,
+      quran: { ...prev.quran, amount: Math.max(0, val), unit },
+    }));
   };
 
   return (

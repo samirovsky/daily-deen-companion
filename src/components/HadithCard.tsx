@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { dailyContent } from "@/lib/content";
 import { useI18n } from "@/lib/i18n";
 import { loadProfile } from "@/lib/storage";
@@ -11,15 +11,17 @@ const BM_KEY = "companion:bookmarks";
 export function HadithCard({ date }: { date: Date }) {
   const { t, lang } = useI18n();
   const content = useMemo(() => dailyContent(date), [date]);
-  const [bookmarked, setBookmarked] = useState(() => {
-    if (typeof window === "undefined") return false;
+  // Read after mount, not during render: the server has no localStorage, and
+  // a differing first client render forces React to regenerate the tree.
+  const [bookmarked, setBookmarked] = useState(false);
+  useEffect(() => {
     try {
       const arr = JSON.parse(localStorage.getItem(BM_KEY) ?? "[]") as string[];
-      return arr.includes(content.reference);
+      setBookmarked(arr.includes(content.reference));
     } catch {
-      return false;
+      setBookmarked(false);
     }
-  });
+  }, [content.reference]);
 
   // The Arabic original is always shown; the accompanying translation line
   // switches between English and French (hidden in Arabic mode, where the

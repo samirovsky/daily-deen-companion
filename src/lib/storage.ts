@@ -33,6 +33,9 @@ export interface DailyLog {
   fasted?: boolean;
 }
 
+// A log update is either the next log or a function of the current one.
+export type LogUpdate = DailyLog | ((prev: DailyLog) => DailyLog);
+
 const LS_PREFIX = "companion:log:";
 const LS_PROFILE = "companion:profile";
 
@@ -56,6 +59,16 @@ export function emptyLog(date: string): DailyLog {
   };
 }
 
+// Corrupted-state signal. Emitted as an event rather than imported directly
+// so this module stays network-free and free of an import cycle with
+// src/lib/reporting.ts (which reads the profile from here).
+export const ANOMALY_EVENT = "companion:anomaly";
+
+function anomaly(what: string, context?: Record<string, unknown>) {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent(ANOMALY_EVENT, { detail: { what, context } }));
+}
+
 export function loadLog(date: string): DailyLog {
   if (typeof window === "undefined") return emptyLog(date);
   try {
@@ -64,7 +77,9 @@ export function loadLog(date: string): DailyLog {
       const parsed = JSON.parse(raw);
       return { ...emptyLog(date), ...parsed, date };
     }
-  } catch {}
+  } catch {
+    anomaly("corrupted log JSON in localStorage", { date });
+  }
   return emptyLog(date);
 }
 
@@ -145,25 +160,27 @@ export interface Profile {
   reciter?: "sudais" | "dossari" | "muaiqly";
 }
 
-export function loadProfile(): Profile {
-  if (typeof window === "undefined") {
-    return {
-      calcMethod: "MuslimWorldLeague",
-      madhab: "shafi",
-      notificationsEnabled: false,
-      quranGoalDays: 60,
-    };
-  }
-  try {
-    const raw = localStorage.getItem(LS_PROFILE);
-    if (raw) return JSON.parse(raw);
-  } catch {}
+// The profile the server renders with. Client components must start from
+// this same value and adopt stored settings after mount, otherwise React
+// hydration mismatches and regenerates the tree (dropping in-flight taps).
+export function defaultProfile(): Profile {
   return {
     calcMethod: "MuslimWorldLeague",
     madhab: "shafi",
     notificationsEnabled: false,
     quranGoalDays: 60,
   };
+}
+
+export function loadProfile(): Profile {
+  if (typeof window === "undefined") return defaultProfile();
+  try {
+    const raw = localStorage.getItem(LS_PROFILE);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    anomaly("corrupted profile JSON in localStorage");
+  }
+  return defaultProfile();
 }
 
 export function saveProfile(p: Profile) {

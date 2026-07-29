@@ -23,10 +23,14 @@ import {
   type DailyLog,
   type Profile,
 } from "./storage";
+import { reportAnomaly } from "./reporting";
 
 const DEBOUNCE_MS = 4000;
 const PULL_CURSOR_PREFIX = "companion:lastPull:";
 export const REMOTE_SYNC_EVENT = "companion:remote-sync";
+
+const SYNC_FAILURE_ALERT_AT = 3;
+let consecutiveFailures = 0;
 
 const dirtyDates = new Set<string>();
 let profileDirty = false;
@@ -96,10 +100,20 @@ export async function flush(): Promise<void> {
         .upsert(profileRow(), { onConflict: "id" });
       if (error) throw error;
     }
-  } catch {
+    consecutiveFailures = 0;
+  } catch (err) {
     // Re-mark and let the next save, online event, or pagehide retry.
     dates.forEach((d) => dirtyDates.add(d));
     if (pushProfile) profileDirty = true;
+    consecutiveFailures++;
+    // Repeated failures while online is a bizarre state worth reporting once.
+    if (consecutiveFailures === SYNC_FAILURE_ALERT_AT && navigator.onLine) {
+      reportAnomaly("sync failing repeatedly", {
+        consecutiveFailures,
+        pendingDates: dates.length,
+        detail: err instanceof Error ? err.message : String(err),
+      });
+    }
   }
 }
 
