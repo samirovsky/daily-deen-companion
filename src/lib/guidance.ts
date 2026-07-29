@@ -483,8 +483,30 @@ const rawatib: Guidance = {
   items: [],
 };
 
+const charity: Guidance = {
+  key: "charity",
+  why: [
+    {
+      arabic:
+        "مَّثَلُ الَّذِينَ يُنفِقُونَ أَمْوَالَهُمْ فِي سَبِيلِ اللَّهِ كَمَثَلِ حَبَّةٍ أَنبَتَتْ سَبْعَ سَنَابِلَ فِي كُلِّ سُنبُلَةٍ مِّائَةُ حَبَّةٍ ۗ وَاللَّهُ يُضَاعِفُ لِمَن يَشَاءُ",
+      en: "The example of those who spend their wealth in the way of Allah is like a seed which grows seven ears; in every ear a hundred grains. And Allah multiplies for whom He wills.",
+      fr: "Ceux qui dépensent leurs biens dans le sentier d'Allah ressemblent à un grain d'où poussent sept épis, chaque épi portant cent grains. Et Allah multiplie pour qui Il veut.",
+      ref: "Surah Al-Baqarah 2:261",
+      quran: { surah: 2, ayah: 261 },
+    },
+    {
+      arabic: "وَالصَّدَقَةُ تُطْفِئُ الْخَطِيئَةَ كَمَا يُطْفِئُ الْمَاءُ النَّارَ",
+      en: "And charity extinguishes sin as water extinguishes fire.",
+      fr: "Et la charité éteint le péché comme l'eau éteint le feu.",
+      ref: "Sunan at-Tirmidhi 614",
+    },
+  ],
+  items: [],
+};
+
 const ALL: Guidance[] = [
   rawatib,
+  charity,
   morningAdhkar,
   eveningAdhkar,
   sleepAdhkar,

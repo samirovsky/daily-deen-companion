@@ -53,7 +53,7 @@ function buildTask(id: string, t: (k: string, p?: Record<string, string | number
     case "salawat":
       return { id, label: t("task.salawat"), category: "counter", target: 10, guidanceKey: "salawat" };
     case "charity":
-      return { id, label: t("task.charity"), arabic: "صدقة", category: "deed" };
+      return { id, label: t("task.charity"), arabic: "صدقة", category: "deed", guidanceKey: "charity" };
     case "reflection":
       return { id, label: t("task.reflection"), arabic: "تدبر اليوم", category: "deed" };
     case "tahlil":

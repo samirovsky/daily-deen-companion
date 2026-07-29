@@ -3,6 +3,7 @@ import { useI18n } from "@/lib/i18n";
 import { loadProfile } from "@/lib/storage";
 import { DEFAULT_RECITER, playAyahRange, playUrl, speak } from "@/lib/recitation";
 import { QuranReaderStrip } from "@/components/QuranReader";
+import { CharityDirectory } from "@/components/CharityDirectory";
 import { PlayButton } from "@/components/PlayButton";
 
 // Audio policy: Arabic religious text is NEVER synthesized. Quranic text
@@ -109,6 +110,8 @@ export function GuidancePanel({ guidanceKey }: { guidanceKey: string }) {
           ))}
         </div>
       )}
+
+      {guidanceKey === "charity" && <CharityDirectory />}
 
       {guidance.items.length > 0 && (
         <div className="space-y-3">

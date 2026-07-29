@@ -17,6 +17,7 @@ import { PRESETS, applyPreset } from "@/lib/presets";
 import { ALL_TASK_IDS, CORE_TASK_IDS } from "@/lib/tasks";
 import { RECITERS } from "@/lib/recitation";
 import { FeedbackDialog } from "@/components/FeedbackDialog";
+import { DONATION_URL, supportEnabled } from "@/lib/support";
 import { DEFAULT_READER, READER_THEMES } from "@/components/QuranReader";
 import { DEFAULT_APP_THEME, LIGHT_THEMES, applyAppearance } from "@/lib/themes";
 import { TEMPLATE_KEYS } from "@/lib/tadabbur-templates";
@@ -31,7 +32,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { MapPin, Bell, Globe, LogOut, LogIn, Check, BookOpen, ListChecks, Mic, MessageSquarePlus, NotebookPen, Palette, ShieldCheck, Sparkles, X } from "lucide-react";
+import { MapPin, Bell, Globe, Heart, LogOut, LogIn, Check, BookOpen, ListChecks, Mic, MessageSquarePlus, NotebookPen, Palette, ShieldCheck, Sparkles, X } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 
 const QURAN_UNITS: QuranUnit[] = ["juz", "ayat", "surah"];
@@ -612,6 +613,23 @@ function SettingsPage() {
             )}
           </div>
         </Section>
+
+        {supportEnabled() && (
+          <Section title={t("support.section")} icon={<Heart className="size-4" />}>
+            <div className="space-y-3">
+              <p className="text-xs text-zinc-500">{t("support.desc")}</p>
+              <a
+                href={DONATION_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full h-10 rounded-lg bg-gold/15 border border-gold/30 text-gold text-sm font-medium flex items-center justify-center gap-2"
+              >
+                <Heart className="size-4" />
+                {t("support.cta")}
+              </a>
+            </div>
+          </Section>
+        )}
 
         <Section title={t("settings.account")}>
           {session ? (

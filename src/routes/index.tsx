@@ -22,8 +22,9 @@ import { scheduleAll } from "@/lib/notifications";
 import { REMOTE_SYNC_EVENT } from "@/lib/sync";
 import { useI18n } from "@/lib/i18n";
 import { FeedbackDialog } from "@/components/FeedbackDialog";
+import { DONATION_URL, supportEnabled } from "@/lib/support";
 import { Link } from "@tanstack/react-router";
-import { MapPin, MessageSquarePlus } from "lucide-react";
+import { Heart, MapPin, MessageSquarePlus } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -141,13 +142,26 @@ function TodayPage() {
         )}
 
         {/* Unobtrusive feedback entry point at the end of the day's list. */}
-        <button
-          onClick={() => setFeedbackOpen(true)}
-          className="w-full flex items-center justify-center gap-1.5 py-3 text-[11px] text-zinc-400 hover:text-gold transition-colors"
-        >
-          <MessageSquarePlus className="size-3.5" />
-          {t("feedback.cta")}
-        </button>
+        <div className="flex items-center justify-center gap-6 py-3">
+          <button
+            onClick={() => setFeedbackOpen(true)}
+            className="flex items-center gap-1.5 text-[11px] text-zinc-400 hover:text-gold transition-colors"
+          >
+            <MessageSquarePlus className="size-3.5" />
+            {t("feedback.cta")}
+          </button>
+          {supportEnabled() && (
+            <a
+              href={DONATION_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5 text-[11px] text-zinc-400 hover:text-gold transition-colors"
+            >
+              <Heart className="size-3.5" />
+              {t("support.cta")}
+            </a>
+          )}
+        </div>
       </main>
 
       <FeedbackDialog open={feedbackOpen} onOpenChange={setFeedbackOpen} />
