@@ -100,6 +100,38 @@ describe("audio policy", () => {
     }
   });
 
+  it("never lets two entries share one recording", () => {
+    // Two controls pointing at one file made a single icon appear to play
+    // both, and hid the fact that one of them had no recording of its own.
+    const seen = new Map<string, string>();
+    for (const key of KEYS) {
+      const g = guidanceFor(key)!;
+      const all = [
+        ...g.items.map((x, i) => ({ url: x.audioUrl, where: `${key}:item:${i}` })),
+        ...g.why.map((x, i) => ({ url: x.audioUrl, where: `${key}:why:${i}` })),
+      ];
+      for (const { url, where } of all) {
+        if (!url) continue;
+        expect(seen.has(url), `${url} used by both ${seen.get(url)} and ${where}`).toBe(false);
+        seen.set(url, where);
+      }
+    }
+  });
+
+  it("never plays the morning dhikr under the evening text", () => {
+    // Regression: the evening "amsayna" entry pointed at the morning
+    // "asbahna" recording. The source has no evening recording, so this
+    // entry must carry no audio at all.
+    const evening = guidanceFor("adhkar_evening")!;
+    const amsayna = evening.items.find((i) => i.arabic.includes("أَمْسَيْنَا"));
+    expect(amsayna).toBeDefined();
+    expect(amsayna!.audioUrl).toBeUndefined();
+
+    const morning = guidanceFor("adhkar_morning")!;
+    const asbahna = morning.items.find((i) => i.arabic.includes("أَصْبَحْنَا"));
+    expect(asbahna!.audioUrl).toBeDefined();
+  });
+
   it("keeps every religious text in Arabic with a translation that never replaces it", () => {
     for (const key of KEYS) {
       const g = guidanceFor(key)!;

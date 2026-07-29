@@ -56,7 +56,7 @@ export function HadithCard({ date }: { date: Date }) {
 
   return (
     <section>
-      <div className="relative overflow-hidden card-surface bg-white p-6 space-y-4">
+      <div className="relative overflow-hidden card-surface bg-surface p-6 space-y-4">
         <div className="absolute top-2 right-4 opacity-[0.06] pointer-events-none">
           <span className="font-arabic text-8xl select-none">﷽</span>
         </div>

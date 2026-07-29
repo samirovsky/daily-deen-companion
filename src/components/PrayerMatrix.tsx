@@ -143,7 +143,7 @@ export function PrayerMatrix({ log, date, profile, onChange }: Props) {
                 <button
                   onClick={() => toggle(k, "farz")}
                   className={`h-9 rounded-full text-[11px] font-medium transition-colors relative ${
-                    done ? "bg-ink text-sand" : "border border-zinc-200 text-zinc-400 hover:text-ink"
+                    done ? "bg-ink text-sand" : "border border-surface text-zinc-400 hover:text-ink"
                   }`}
                 >
                   {t(`prayers.${k}`)}
@@ -155,7 +155,7 @@ export function PrayerMatrix({ log, date, profile, onChange }: Props) {
                     className={`h-6 rounded-full text-[10px] font-semibold transition-colors ${
                       st.sunnah
                         ? "bg-gold/20 text-gold border border-gold/30"
-                        : "border border-dashed border-zinc-200 text-zinc-400 hover:text-gold"
+                        : "border border-dashed border-surface text-zinc-400 hover:text-gold"
                     }`}
                   >
                     {t("prayer.sunnahShort")} {rawatibLabel}
@@ -186,7 +186,7 @@ export function PrayerMatrix({ log, date, profile, onChange }: Props) {
               className={`h-14 rounded-xl text-[11px] font-medium transition-colors flex flex-col items-center justify-center gap-1 ${
                 on
                   ? "bg-gold/15 text-gold border border-gold/30"
-                  : "bg-white/60 border border-black/5 text-zinc-500 hover:text-ink"
+                  : "bg-surface/60 border border-black/5 text-zinc-500 hover:text-ink"
               }`}
             >
               {on ? <Check className="size-3.5" /> : <span className="size-3.5 rounded-full border border-current opacity-40" />}

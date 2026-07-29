@@ -14,6 +14,8 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { I18nProvider } from "../lib/i18n";
 import { initSync } from "../lib/sync";
 import { initReporting, report } from "../lib/reporting";
+import { applyAppTheme } from "../lib/themes";
+import { loadProfile } from "../lib/storage";
 
 function NotFoundComponent() {
   return (
@@ -134,6 +136,9 @@ function RootComponent() {
   useEffect(() => {
     initReporting();
     initSync();
+    // After mount only: writing CSS variables during render would diverge
+    // from the server-rendered markup.
+    applyAppTheme(loadProfile().appTheme);
     // Marks the app as interactive: React has hydrated and event handlers are
     // attached. Acceptance tests wait for this before interacting, and it is a
     // useful signal when debugging "my tap did nothing" reports.

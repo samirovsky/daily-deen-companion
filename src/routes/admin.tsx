@@ -144,7 +144,7 @@ function AdminPage() {
         <button
           onClick={() => void load()}
           aria-label={t("admin.refresh")}
-          className="size-9 rounded-lg border border-zinc-200 bg-white flex items-center justify-center text-zinc-500"
+          className="size-9 rounded-lg border border-surface bg-surface flex items-center justify-center text-zinc-500"
         >
           <RefreshCw className={`size-4 ${loading ? "animate-spin" : ""}`} />
         </button>
@@ -154,7 +154,7 @@ function AdminPage() {
         <select
           value={filter}
           onChange={(e) => setFilter(e.target.value as Filter)}
-          className="h-9 rounded-lg border border-zinc-200 bg-white px-2 text-xs"
+          className="h-9 rounded-lg border border-surface bg-surface px-2 text-xs"
         >
           <option value="open">{t("admin.openOnly")}</option>
           <option value="all">{t("admin.all")}</option>
@@ -162,7 +162,7 @@ function AdminPage() {
         <select
           value={days}
           onChange={(e) => setDays(Number(e.target.value))}
-          className="h-9 rounded-lg border border-zinc-200 bg-white px-2 text-xs"
+          className="h-9 rounded-lg border border-surface bg-surface px-2 text-xs"
         >
           {[1, 7, 30, 365].map((d) => (
             <option key={d} value={d}>
@@ -273,7 +273,7 @@ function TabButton({
     <button
       onClick={onClick}
       className={`h-9 px-3 rounded-lg text-xs font-medium flex items-center gap-1.5 ${
-        active ? "bg-ink text-sand" : "bg-white border border-zinc-200 text-zinc-600"
+        active ? "bg-ink text-sand" : "bg-surface border border-surface text-zinc-600"
       }`}
     >
       {children}
@@ -286,7 +286,7 @@ function ResolveButton({ resolved, onClick }: { resolved: boolean; onClick: () =
     <button
       onClick={onClick}
       className={`size-7 rounded-full flex items-center justify-center shrink-0 ${
-        resolved ? "bg-gold/20 text-gold" : "border border-zinc-200 text-zinc-300 hover:text-gold"
+        resolved ? "bg-gold/20 text-gold" : "border border-surface text-zinc-300 hover:text-gold"
       }`}
     >
       <Check className="size-3.5" />

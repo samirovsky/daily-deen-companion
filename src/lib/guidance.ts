@@ -126,7 +126,8 @@ const eveningAdhkar: Guidance = {
         "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
       translit:
         "Amsayna wa amsal-mulku lillah, walhamdu lillah, la ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamdu wa huwa 'ala kulli shay'in qadir",
-      audioUrl: `${HISN}/77.mp3`,
+      // No audio: the source records this dhikr once, in the morning wording
+      // ("asbahna"). Playing it here would recite different words than shown.
       en: "We have entered the evening and the dominion belongs to Allah. Praise be to Allah; there is no god but Allah alone, without partner. His is the dominion and the praise, and He has power over all things.",
       fr: "Nous voici au soir et la royauté appartient à Allah. Louange à Allah ; il n'y a de divinité qu'Allah, Unique, sans associé. À Lui la royauté et la louange, et Il est capable de toute chose.",
       ref: "Sahih Muslim 2723",
@@ -143,7 +144,8 @@ const eveningAdhkar: Guidance = {
     {
       arabic: "قُلْ هُوَ اللَّهُ أَحَدٌ، وَقُلْ أَعُوذُ بِرَبِّ الْفَلَقِ، وَقُلْ أَعُوذُ بِرَبِّ النَّاسِ",
       translit: "Surah Al-Ikhlas, Surah Al-Falaq, Surah An-Nas",
-      audioUrl: `${HISN}/76.mp3`,
+      // No audio: this line names the three surahs rather than quoting them,
+      // so no recording matches the displayed text verbatim.
       en: "Recite Surah Al-Ikhlas, Al-Falaq, and An-Nas three times each.",
       fr: "Récitez les sourates Al-Ikhlas, Al-Falaq et An-Nas trois fois chacune.",
       ref: "Sunan Abi Dawud 5082",
@@ -348,7 +350,7 @@ const tahlil: Guidance = {
         "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
       translit:
         "La ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamdu, wa huwa 'ala kulli shay'in qadir",
-      audioUrl: `${HISN}/255.mp3`,
+      audioUrl: `${HISN}/92.mp3`,
       en: "There is no god but Allah alone, without partner; His is the dominion and the praise, and He has power over all things.",
       fr: "Il n'y a de divinité qu'Allah, Unique, sans associé ; à Lui la royauté et la louange, et Il est capable de toute chose.",
       ref: "Sahih al-Bukhari 3293",
@@ -372,7 +374,8 @@ const hawqala: Guidance = {
     {
       arabic: "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ",
       translit: "La hawla wa la quwwata illa billah",
-      audioUrl: `${HISN}/260.mp3`,
+      // No audio: the source only records this phrase inside the hadith shown
+      // above, never on its own.
       en: "There is no might nor power except with Allah.",
       fr: "Il n'y a de force ni de puissance qu'en Allah.",
       ref: "Sahih al-Bukhari 6384",
@@ -397,7 +400,7 @@ const subhanAzim: Guidance = {
     {
       arabic: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ",
       translit: "Subhanallahi wa bihamdihi, subhanallahil-'azim",
-      audioUrl: `${HISN}/256.mp3`,
+      // No audio: recorded only within the hadith shown above, never alone.
       en: "Glory and praise be to Allah; glory be to Allah the Magnificent.",
       fr: "Gloire et louange à Allah ; gloire à Allah l'Immense.",
       ref: "Sahih al-Bukhari 6682",

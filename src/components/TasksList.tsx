@@ -4,7 +4,8 @@ import type { DailyLog, LogUpdate, Profile } from "@/lib/storage";
 import { tasksForDate } from "@/lib/tasks";
 import { useI18n } from "@/lib/i18n";
 import { GuidancePanel } from "@/components/GuidancePanel";
-import { Check, ChevronDown, Minus, PenLine, Plus } from "lucide-react";
+import { TadabburPanel } from "@/components/TadabburPanel";
+import { Check, ChevronDown, Maximize2, Minus, PenLine, Plus } from "lucide-react";
 
 interface Props {
   log: DailyLog;
@@ -18,6 +19,7 @@ export function TasksList({ log, date, profile, onChange }: Props) {
   const tasks = tasksForDate(date, lang, profile);
   const [openGuide, setOpenGuide] = useState<string | null>(null);
   const [notesOpen, setNotesOpen] = useState<string | null>(null);
+  const [fullPanelOpen, setFullPanelOpen] = useState(false);
   // Two independent notepads: tadabbur (Quran journal → log.reflection)
   // and "Reflect on today" (→ log.dayNote). They must never share a field.
   const [tadabburNote, setTadabburNote] = useState(log.reflection ?? "");
@@ -82,7 +84,7 @@ export function TasksList({ log, date, profile, onChange }: Props) {
                   className={`size-6 rounded-md flex items-center justify-center transition-colors shrink-0 ${
                     done
                       ? "bg-ink border-ink text-sand"
-                      : "border border-zinc-300 hover:border-ink"
+                      : "border border-surface hover:border-ink"
                   }`}
                 >
                   {done && <Check className="size-3.5" strokeWidth={3} />}
@@ -107,7 +109,7 @@ export function TasksList({ log, date, profile, onChange }: Props) {
                     <button
                       onClick={() => stepNafilah(-2)}
                       aria-label="−2"
-                      className="size-6 rounded-full border border-zinc-200 text-zinc-500 hover:text-ink flex items-center justify-center"
+                      className="size-6 rounded-full border border-surface text-zinc-500 hover:text-ink flex items-center justify-center"
                     >
                       <Minus className="size-3" />
                     </button>
@@ -122,6 +124,16 @@ export function TasksList({ log, date, profile, onChange }: Props) {
                       <Plus className="size-3" />
                     </button>
                   </span>
+                )}
+                {task.id === "tadabbur" && (
+                  <button
+                    onClick={() => setFullPanelOpen(true)}
+                    aria-label={t("tadabbur.expand")}
+                    title={t("tadabbur.expand")}
+                    className="shrink-0 size-8 rounded-md text-zinc-400 hover:text-gold flex items-center justify-center"
+                  >
+                    <Maximize2 className="size-3.5" />
+                  </button>
                 )}
                 {(task.id === "tadabbur" || task.id === "reflection") && (
                   <button
@@ -158,7 +170,7 @@ export function TasksList({ log, date, profile, onChange }: Props) {
                     onBlur={() => saveTadabburNote(tadabburNote)}
                     placeholder={t("tadabbur.placeholder")}
                     rows={4}
-                    className="w-full text-sm rounded-lg border border-zinc-200 bg-white p-3 outline-none focus:border-gold resize-y"
+                    className="w-full text-sm rounded-lg border border-surface bg-surface p-3 outline-none focus:border-gold resize-y"
                   />
                 </div>
               )}
@@ -170,7 +182,7 @@ export function TasksList({ log, date, profile, onChange }: Props) {
                     onBlur={() => saveDayNote(dayNote)}
                     placeholder={t("reflect.placeholder")}
                     rows={4}
-                    className="w-full text-sm rounded-lg border border-zinc-200 bg-white p-3 outline-none focus:border-gold resize-y"
+                    className="w-full text-sm rounded-lg border border-surface bg-surface p-3 outline-none focus:border-gold resize-y"
                   />
                 </div>
               )}
@@ -179,6 +191,16 @@ export function TasksList({ log, date, profile, onChange }: Props) {
           );
         })}
       </div>
+
+      <TadabburPanel
+        open={fullPanelOpen}
+        initialValue={tadabburNote}
+        onSave={(value) => {
+          setTadabburNote(value);
+          saveTadabburNote(value);
+        }}
+        onClose={() => setFullPanelOpen(false)}
+      />
     </section>
   );
 }

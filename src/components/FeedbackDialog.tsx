@@ -114,7 +114,7 @@ export function FeedbackDialog({
                   className={`h-10 rounded-lg text-sm font-medium ${
                     category === c
                       ? "bg-ink text-sand"
-                      : "bg-white border border-zinc-200 text-zinc-600"
+                      : "bg-surface border border-surface text-zinc-600"
                   }`}
                 >
                   {t(`feedback.${c}`)}
@@ -132,7 +132,7 @@ export function FeedbackDialog({
                 rows={5}
                 maxLength={4000}
                 placeholder={t("feedback.placeholder")}
-                className="w-full text-sm rounded-lg border border-zinc-200 bg-white p-3 outline-none focus:border-gold resize-y"
+                className="w-full text-sm rounded-lg border border-surface bg-surface p-3 outline-none focus:border-gold resize-y"
               />
             </label>
 
@@ -145,7 +145,7 @@ export function FeedbackDialog({
                 onChange={(e) => setContact(e.target.value)}
                 maxLength={200}
                 placeholder={t("feedback.contactHint")}
-                className="w-full h-10 rounded-lg border border-zinc-200 bg-white px-3 text-sm"
+                className="w-full h-10 rounded-lg border border-surface bg-surface px-3 text-sm"
               />
             </label>
 

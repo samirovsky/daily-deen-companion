@@ -75,6 +75,8 @@ function profileRow() {
     surah_goals: (p.surahGoals ?? null) as unknown as never,
     practice_preset: p.practicePreset ?? null,
     reader_settings: (p.readerSettings ?? null) as never,
+    tadabbur_template: p.tadabburTemplate ?? null,
+    app_theme: p.appTheme ?? null,
     enabled_tasks: (p.enabledTasks ?? null) as unknown as never,
     reciter: p.reciter ?? null,
   };
@@ -201,6 +203,8 @@ async function pull(): Promise<void> {
         surahGoals: (p.surah_goals as unknown as Profile["surahGoals"]) ?? undefined,
         practicePreset: (p.practice_preset as Profile["practicePreset"]) ?? undefined,
         readerSettings: (p.reader_settings as unknown as Profile["readerSettings"]) ?? undefined,
+        tadabburTemplate: (p.tadabbur_template as Profile["tadabburTemplate"]) ?? undefined,
+        appTheme: (p.app_theme as Profile["appTheme"]) ?? undefined,
         enabledTasks: (p.enabled_tasks as unknown as Profile["enabledTasks"]) ?? undefined,
         reciter: (p.reciter as Profile["reciter"]) ?? undefined,
       };

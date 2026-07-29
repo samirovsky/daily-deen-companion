@@ -155,6 +155,8 @@ export interface Profile {
   };
   surahGoals?: SurahGoal[];
   practicePreset?: PracticePreset;
+  tadabburTemplate?: "blank" | "reflect" | "apply" | "gratitude";
+  appTheme?: "sanctuary" | "midnight" | "olive" | "azure";
   // null/undefined = the default core task set
   enabledTasks?: string[] | null;
   reciter?: "sudais" | "dossari" | "muaiqly";

@@ -44,3 +44,27 @@ export function quranTotals(
 export function dailyTarget(unit: QuranUnit, goalDays: number): number {
   return Math.max(1, Math.ceil(QURAN_TOTALS[unit] / goalDays));
 }
+
+// Approximate ayah position within a continuous whole-surah recitation.
+//
+// There is no verified ayah-timing data for the bundled reciters, so the
+// position is estimated by weighting each ayah by its text length: longer
+// ayat take proportionally longer to recite. This tracks a reciter closely
+// enough to follow along, but it is an ESTIMATE and must never be presented
+// as an exact ayah boundary.
+export function ayahWeights(ayat: string[]): number[] {
+  const lengths = ayat.map((a) => Math.max(1, a.trim().length));
+  const total = lengths.reduce((s, n) => s + n, 0);
+  let acc = 0;
+  // Cumulative fraction at the END of each ayah.
+  return lengths.map((n) => (acc += n) / total);
+}
+
+export function ayahAtProgress(cumulative: number[], fraction: number): number {
+  if (!cumulative.length) return 0;
+  const f = Math.min(1, Math.max(0, fraction));
+  for (let i = 0; i < cumulative.length; i++) {
+    if (f <= cumulative[i]) return i + 1; // 1-based ayah number
+  }
+  return cumulative.length;
+}

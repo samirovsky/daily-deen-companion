@@ -26,7 +26,7 @@ export function DateHeader({ date }: { date: Date }) {
           </h1>
           <p className="text-xs text-zinc-500 tracking-wide">{gregLabel}</p>
         </div>
-        <div className="size-10 rounded-full ring-1 ring-black/5 bg-white flex items-center justify-center">
+        <div className="size-10 rounded-full ring-1 ring-black/5 bg-surface flex items-center justify-center">
           <Moon className="size-4 text-gold" strokeWidth={1.5} />
         </div>
       </div>

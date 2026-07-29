@@ -104,7 +104,7 @@ export function QuranTracker({ log, profile, onChange }: Props) {
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               onBlur={() => commit(Number(amount) || 0)}
-              className="w-14 h-8 text-center text-sm font-medium bg-transparent border-b border-zinc-200 focus:border-gold outline-none"
+              className="w-14 h-8 text-center text-sm font-medium bg-transparent border-b border-surface focus:border-gold outline-none"
             />
             <button
               onClick={() => {

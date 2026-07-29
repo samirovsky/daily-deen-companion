@@ -151,6 +151,8 @@ export type Database = {
           reader_settings: Json | null
           reciter: string | null
           surah_goals: Json | null
+          app_theme: string | null
+          tadabbur_template: string | null
           updated_at: string
         }
         Insert: {
@@ -172,6 +174,8 @@ export type Database = {
           reader_settings?: Json | null
           reciter?: string | null
           surah_goals?: Json | null
+          app_theme?: string | null
+          tadabbur_template?: string | null
           updated_at?: string
         }
         Update: {
@@ -193,6 +197,8 @@ export type Database = {
           reader_settings?: Json | null
           reciter?: string | null
           surah_goals?: Json | null
+          app_theme?: string | null
+          tadabbur_template?: string | null
           updated_at?: string
         }
         Relationships: []

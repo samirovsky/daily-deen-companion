@@ -88,7 +88,7 @@ function AuthPage() {
 
         <button
           onClick={google}
-          className="w-full h-10 rounded-lg border border-zinc-200 bg-white text-sm font-medium text-ink flex items-center justify-center gap-2 hover:bg-parchment"
+          className="w-full h-10 rounded-lg border border-surface bg-surface text-sm font-medium text-ink flex items-center justify-center gap-2 hover:bg-parchment"
         >
           <svg className="size-4" viewBox="0 0 24 24">
             <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -115,7 +115,7 @@ function AuthPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full h-10 rounded-lg border border-zinc-200 bg-white px-3 text-sm"
+              className="w-full h-10 rounded-lg border border-surface bg-surface px-3 text-sm"
             />
           </label>
           <label className="block space-y-1.5">
@@ -128,7 +128,7 @@ function AuthPage() {
               minLength={6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full h-10 rounded-lg border border-zinc-200 bg-white px-3 text-sm"
+              className="w-full h-10 rounded-lg border border-surface bg-surface px-3 text-sm"
             />
           </label>
           {error && <p className="text-xs text-destructive">{error}</p>}

@@ -86,7 +86,7 @@ function TasbeehPage() {
               className={`shrink-0 px-4 h-9 rounded-full text-xs font-medium transition-colors ${
                 current.key === p.key
                   ? "bg-ink text-sand"
-                  : "border border-zinc-200 text-zinc-500 hover:text-ink"
+                  : "border border-surface text-zinc-500 hover:text-ink"
               }`}
             >
               {lang === "ar" ? p.arabic : p.label}

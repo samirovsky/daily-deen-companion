@@ -168,13 +168,26 @@ export function playAyahRange(
   startQueue(source ?? `ayahs:${surah}:${ayah}:${last}`, urls, surah, ayah);
 }
 
-export function playSurah(key: ReciterKey, surah: number) {
-  startQueue(`surah:${surah}`, [`${reciter(key).surahBase}/${pad3(surah)}.mp3`]);
+export function playSurah(key: ReciterKey, surah: number, source?: string) {
+  startQueue(source ?? `surah:${surah}`, [`${reciter(key).surahBase}/${pad3(surah)}.mp3`], surah);
+}
+
+// Continuous recitation for the reader: ONE gapless whole-surah recording
+// rather than a queue of per-ayah files, which interrupted the recitation at
+// every ayah boundary while the next file loaded.
+//
+// The trade-off: with a single file there is no per-ayah boundary in the
+// audio, and no verified ayah-timing data exists for these reciters, so the
+// reader's ayah indicator is ESTIMATED from playback position (see
+// ayahAtProgress in src/lib/quran-progress.ts). It is approximate — never
+// present it as an exact ayah position.
+export function playSurahContinuous(key: ReciterKey, surah: number, source: string) {
+  startQueue(source, [`${reciter(key).surahBase}/${pad3(surah)}.mp3`], surah);
 }
 
 // Play a single verified recording URL (e.g. Hisn al-Muslim native adhkar).
-export function playUrl(url: string) {
-  startQueue(`url:${url}`, [url]);
+export function playUrl(url: string, source?: string) {
+  startQueue(source ?? `url:${url}`, [url]);
 }
 
 // --- Speech synthesis (non-Quranic text), male voice preferred ---

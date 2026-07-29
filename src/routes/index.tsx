@@ -103,7 +103,7 @@ function TodayPage() {
         {needsLocation && (
           <Link
             to="/settings"
-            className="flex items-center gap-3 p-4 rounded-xl bg-white border border-gold/30"
+            className="flex items-center gap-3 p-4 rounded-xl bg-surface border border-gold/30"
           >
             <div className="size-9 rounded-full bg-gold/10 flex items-center justify-center">
               <MapPin className="size-4 text-gold" />

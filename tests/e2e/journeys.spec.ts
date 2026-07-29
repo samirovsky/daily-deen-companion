@@ -122,11 +122,13 @@ test("the Quran reader renders scripture and play switches to pause", async ({ p
   await page.goto("/read/1");
   await waitForHydration(page);
 
-  // Al-Fatiha: seven ayah markers, real Uthmani text.
-  await expect(page.locator("div.font-arabic").first()).toBeVisible();
-  await expect(page.locator("text=﴿7﴾")).toBeVisible();
-  const ayahBlocks = page.locator("main div.font-arabic");
-  expect(await ayahBlocks.count()).toBeGreaterThanOrEqual(7);
+  // Al-Fatiha renders as ONE flowing paragraph — ayat run on and wrap
+  // naturally rather than sitting one per line — with all seven markers.
+  const flowing = page.locator("main p.font-arabic");
+  await expect(flowing).toHaveCount(1);
+  const text = (await flowing.innerText()).replace(/\s+/g, " ");
+  for (let n = 1; n <= 7; n++) expect(text).toContain(`۝${n}`);
+  expect(text).toContain("ٱلْحَمْدُ"); // real Uthmani scripture, not a placeholder
 
   const play = page.getByRole("button", { name: "Play recitation" });
   await expect(play).toBeVisible();

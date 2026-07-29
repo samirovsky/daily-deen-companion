@@ -13,25 +13,28 @@ function SpeakButtons({
   main,
   quran,
   audioUrl,
+  controlId,
 }: {
   main?: string;
   quran?: QuranRef;
   audioUrl?: string;
+  // Unique per control (guidance key + section + index) so the playing state
+  // belongs to exactly one button, even when two entries cite one recording.
+  controlId: string;
 }) {
   const { t, lang, locale } = useI18n();
 
   let sourceId: string | null = null;
   let start: (() => void) | null = null;
   if (quran) {
-    const last = quran.ayahEnd ?? quran.ayah;
-    sourceId = `ayahs:${quran.surah}:${quran.ayah}:${last}`;
+    sourceId = controlId;
     start = () => {
       const reciter = loadProfile().reciter ?? DEFAULT_RECITER;
-      playAyahRange(reciter, quran.surah, quran.ayah, quran.ayahEnd);
+      playAyahRange(reciter, quran.surah, quran.ayah, quran.ayahEnd, controlId);
     };
   } else if (audioUrl) {
-    sourceId = `url:${audioUrl}`;
-    start = () => playUrl(audioUrl);
+    sourceId = controlId;
+    start = () => playUrl(audioUrl, controlId);
   }
 
   return (
@@ -67,8 +70,8 @@ export function GuidancePanel({ guidanceKey }: { guidanceKey: string }) {
 
       {guidance.chapterAudioUrl && (
         <PlayButton
-          sourceId={`url:${guidance.chapterAudioUrl}`}
-          onStart={() => playUrl(guidance.chapterAudioUrl!)}
+          sourceId={`${guidanceKey}:chapter`}
+          onStart={() => playUrl(guidance.chapterAudioUrl!, `${guidanceKey}:chapter`)}
           variant="bar"
         >
           <span className="flex-1 text-start text-sm font-medium">{t("guide.playChapter")}</span>
@@ -91,6 +94,7 @@ export function GuidancePanel({ guidanceKey }: { guidanceKey: string }) {
                   main={lang === "fr" ? ev.fr : ev.en}
                   quran={ev.quran}
                   audioUrl={ev.audioUrl}
+                  controlId={`${guidanceKey}:why:${i}`}
                 />
               </div>
               {lang !== "ar" && (
@@ -126,6 +130,7 @@ export function GuidancePanel({ guidanceKey }: { guidanceKey: string }) {
                   main={lang === "fr" ? item.fr : item.en}
                   quran={item.quran}
                   audioUrl={item.audioUrl}
+                  controlId={`${guidanceKey}:item:${i}`}
                 />
               </div>
               {lang !== "ar" && (

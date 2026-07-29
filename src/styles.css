@@ -79,6 +79,13 @@
   --sidebar-accent-foreground: var(--sanctuary-ink);
   --sidebar-border: oklch(0.9 0.012 85);
   --sidebar-ring: var(--sanctuary-gold);
+
+  /* Overridden per app theme at runtime. */
+  --card-wash: white;
+  --card-wash-amount: 85%;
+  /* Raised surface (inputs, list rows). Overridden per app theme. */
+  --surface: oklch(1 0 0);
+  --surface-border: oklch(0.9 0.012 85);
 }
 
 @layer base {
@@ -117,8 +124,14 @@
 }
 
 @utility card-surface {
-  background-color: color-mix(in oklab, white 85%, transparent);
-  border: 1px solid color-mix(in oklab, black 6%, transparent);
+  /* Wash colour follows the app theme (see src/lib/themes.ts): a white wash
+     on light palettes, a black one on dark. */
+  background-color: color-mix(
+    in oklab,
+    var(--card-wash, white) var(--card-wash-amount, 85%),
+    transparent
+  );
+  border: 1px solid color-mix(in oklab, var(--card-wash, black) 10%, transparent);
   border-radius: 14px;
   backdrop-filter: blur(4px);
 }
@@ -134,4 +147,12 @@
 }
 @utility bloom {
   animation: bloom 0.6s ease-out;
+}
+
+/* Raised surfaces follow the app theme instead of being hardcoded white. */
+@utility bg-surface {
+  background-color: var(--surface);
+}
+@utility border-surface {
+  border-color: var(--surface-border);
 }

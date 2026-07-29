@@ -2,12 +2,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { loadSurahText } from "@/lib/quran-text";
 import { surahByNumber } from "@/lib/quran-data";
+import { ayahAtProgress, ayahWeights } from "@/lib/quran-progress";
 import { loadProfile } from "@/lib/storage";
 import {
   DEFAULT_RECITER,
   RECITERS,
   getAudioProgress,
-  playAyahRange,
+  playSurahContinuous,
 } from "@/lib/recitation";
 import { usePlayback } from "@/lib/use-playback";
 import { useI18n } from "@/lib/i18n";
@@ -32,7 +33,7 @@ export function readerSettings(): ReaderSettings {
   return { ...DEFAULT_READER, ...(loadProfile().readerSettings ?? {}) };
 }
 
-// Curated reader color schemes, kept close to the app's design language.
+// Reader-only palettes, layered on top of the app-wide theme.
 export const READER_THEMES: Record<
   ReaderSettings["theme"],
   { bg: string; text: string; dim: string; highlight: string; word: string }
@@ -64,59 +65,96 @@ export function readerSourceId(surah: number): string {
   return `reader:${surah}`;
 }
 
-export function startReaderPlayback(surah: number, ayatCount: number, fromAyah = 1) {
+export function startReaderPlayback(surah: number) {
   const reciter = loadProfile().reciter ?? DEFAULT_RECITER;
-  playAyahRange(reciter, surah, fromAyah, ayatCount, readerSourceId(surah));
+  playSurahContinuous(reciter, surah, readerSourceId(surah));
 }
 
-// Word glide: no word timestamps exist for these reciters, so the highlight
-// sweeps linearly across the ayah's words over the ayah audio's duration.
-// Ayah-level accuracy is exact (queue position); this is a pleasant
-// approximation inside the ayah.
-function AyahWords({ text, active, wordColor }: { text: string; active: boolean; wordColor: string }) {
-  const words = useMemo(() => text.split(/\s+/), [text]);
-  const [idx, setIdx] = useState(-1);
+// Tracks the estimated ayah during continuous playback. The recitation is one
+// gapless file, so the position is derived from playback progress weighted by
+// ayah length — close enough to follow along, but an ESTIMATE, never an exact
+// ayah boundary.
+export function useEstimatedAyah(ayat: string[] | null, active: boolean): number {
+  const cumulative = useMemo(() => (ayat ? ayahWeights(ayat) : []), [ayat]);
+  const [ayah, setAyah] = useState(0);
 
   useEffect(() => {
-    if (!active) {
-      setIdx(-1);
+    if (!active || !cumulative.length) {
+      setAyah(0);
       return;
     }
     let raf = 0;
     const tick = () => {
       const p = getAudioProgress();
-      if (p && p.duration > 0) {
-        setIdx(Math.min(words.length - 1, Math.floor((p.time / p.duration) * words.length)));
-      }
+      if (p && p.duration > 0) setAyah(ayahAtProgress(cumulative, p.time / p.duration));
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [active, words.length]);
+  }, [active, cumulative]);
 
+  return ayah;
+}
+
+const AYAH_MARK = (n: number) => `۝${n}`;
+
+// Flowing scripture: ayat run on within the paragraph and wrap naturally,
+// each followed by its ayah marker — never one ayah per line.
+function FlowingSurah({
+  ayat,
+  currentAyah,
+  theme,
+  fontSize,
+  currentRef,
+}: {
+  ayat: string[];
+  currentAyah: number;
+  theme: (typeof READER_THEMES)[ReaderSettings["theme"]];
+  fontSize: number;
+  currentRef: React.RefObject<HTMLSpanElement | null>;
+}) {
   return (
-    <>
-      {words.map((w, i) => (
-        <span
-          key={i}
-          style={active && i <= idx ? { color: wordColor } : undefined}
-          className="transition-colors duration-300"
-        >
-          {w}{" "}
-        </span>
-      ))}
-    </>
+    <p
+      className="font-arabic rtl text-justify"
+      style={{ color: theme.text, fontSize, lineHeight: 2.2 }}
+      dir="rtl"
+    >
+      {ayat.map((text, i) => {
+        const n = i + 1;
+        const isCurrent = currentAyah === n;
+        const isPast = currentAyah > n;
+        return (
+          <span
+            key={n}
+            ref={isCurrent ? currentRef : undefined}
+            style={{
+              background: isCurrent ? theme.highlight : undefined,
+              color: isPast ? theme.dim : undefined,
+              borderRadius: 4,
+              transition: "background 0.5s ease, color 0.5s ease",
+              boxDecorationBreak: "clone",
+              WebkitBoxDecorationBreak: "clone",
+            }}
+          >
+            {text}
+            <span
+              style={{ color: theme.word, opacity: 0.8, fontSize: fontSize * 0.72 }}
+            >
+              {" "}
+              {AYAH_MARK(n)}{" "}
+            </span>
+          </span>
+        );
+      })}
+    </p>
   );
 }
 
-const AYAH_MARK = (n: number) => `﴿${n}﴾`;
-
-// Compact strip: at most `stripLines` lines visible, current ayah kept
-// centered with smooth scrolling as recitation advances.
+// Compact strip inside the surah-goal dropdown: a few lines of flowing text
+// that follow the recitation.
 export function QuranReaderStrip({ surah }: { surah: number }) {
   const { t } = useI18n();
   const playback = usePlayback();
-  // Adopt localStorage settings post-hydration (SSR renders the default).
   const [settings, setSettings] = useState<ReaderSettings>({ ...DEFAULT_READER });
   useEffect(() => {
     setSettings(readerSettings());
@@ -124,75 +162,54 @@ export function QuranReaderStrip({ surah }: { surah: number }) {
   const theme = READER_THEMES[settings.theme];
   const info = surahByNumber(surah);
   const [ayat, setAyat] = useState<string[] | null>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
   const currentRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     let alive = true;
-    loadSurahText(surah).then((a) => alive && setAyat(a)).catch(() => {});
+    loadSurahText(surah)
+      .then((a) => alive && setAyat(a))
+      .catch(() => {});
     return () => {
       alive = false;
     };
   }, [surah]);
 
   const active = playback.source === readerSourceId(surah) && playback.status !== "idle";
-  const currentAyah = active ? playback.ayah ?? 0 : 0;
+  const currentAyah = useEstimatedAyah(ayat, active && playback.status === "playing");
 
   useEffect(() => {
     const el = currentRef.current;
-    const box = containerRef.current;
+    const box = boxRef.current;
     if (!el || !box || !currentAyah) return;
-    if ((currentAyah - 1) % Math.max(1, settings.scrollStep) !== 0 && currentAyah !== 1) return;
     box.scrollTo({
       top: el.offsetTop - box.clientHeight / 2 + el.clientHeight / 2,
       behavior: "smooth",
     });
-  }, [currentAyah, settings.scrollStep]);
+  }, [currentAyah]);
 
   if (!info) return null;
-  const lineHeightEm = 2.1;
+  const reciterInfo =
+    RECITERS.find((r) => r.key === (loadProfile().reciter ?? DEFAULT_RECITER)) ?? RECITERS[0];
 
   return (
     <div className="space-y-2">
       <div
-        ref={containerRef}
-        className="rounded-lg overflow-y-hidden px-4 py-3"
+        ref={boxRef}
+        className="rounded-lg overflow-y-auto px-4 py-3"
         style={{
           background: theme.bg,
-          maxHeight: `calc(${settings.stripLines * lineHeightEm}em + 1.5rem)`,
-          fontSize: "1.15rem",
+          maxHeight: `calc(${settings.stripLines * 2.2}em + 1.5rem)`,
         }}
       >
         {ayat ? (
-          <p
-            className="font-arabic rtl text-right"
-            style={{ color: theme.text, lineHeight: `${lineHeightEm}em` }}
-          >
-            {ayat.map((text, i) => {
-              const n = i + 1;
-              const isCurrent = active && currentAyah === n;
-              const isPast = active && currentAyah > n;
-              return (
-                <span
-                  key={n}
-                  ref={isCurrent ? currentRef : undefined}
-                  style={{
-                    background: isCurrent ? theme.highlight : undefined,
-                    color: isPast ? theme.dim : undefined,
-                    borderRadius: 6,
-                    transition: "background 0.4s, color 0.4s",
-                  }}
-                >
-                  {isCurrent ? (
-                    <AyahWords text={text} active wordColor={theme.word} />
-                  ) : (
-                    <>{text} </>
-                  )}
-                  <span style={{ color: theme.word, opacity: 0.75 }}>{AYAH_MARK(n)} </span>
-                </span>
-              );
-            })}
-          </p>
+          <FlowingSurah
+            ayat={ayat}
+            currentAyah={currentAyah}
+            theme={theme}
+            fontSize={19}
+            currentRef={currentRef}
+          />
         ) : (
           <p className="text-xs text-zinc-400 py-2">…</p>
         )}
@@ -201,14 +218,12 @@ export function QuranReaderStrip({ surah }: { surah: number }) {
       <div className="flex gap-2">
         <PlayButton
           sourceId={readerSourceId(surah)}
-          onStart={() => startReaderPlayback(surah, info.ayat)}
+          onStart={() => startReaderPlayback(surah)}
           variant="bar"
           className="flex-1 flex items-center gap-3 p-3 rounded-lg bg-ink text-sand"
         >
           <span className="flex-1 text-start text-sm font-medium">{t("guide.play")}</span>
-          <span className="font-arabic text-sm opacity-80">
-            {(RECITERS.find((r) => r.key === (loadProfile().reciter ?? DEFAULT_RECITER)) ?? RECITERS[0]).arabic}
-          </span>
+          <span className="font-arabic text-sm opacity-80">{reciterInfo.arabic}</span>
         </PlayButton>
         <Link
           to="/read/$surah"
@@ -222,3 +237,5 @@ export function QuranReaderStrip({ surah }: { surah: number }) {
     </div>
   );
 }
+
+export { FlowingSurah };

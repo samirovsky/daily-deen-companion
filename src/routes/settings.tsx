@@ -18,6 +18,8 @@ import { ALL_TASK_IDS, CORE_TASK_IDS } from "@/lib/tasks";
 import { RECITERS } from "@/lib/recitation";
 import { FeedbackDialog } from "@/components/FeedbackDialog";
 import { DEFAULT_READER, READER_THEMES } from "@/components/QuranReader";
+import { APP_THEMES, DEFAULT_APP_THEME, applyAppTheme } from "@/lib/themes";
+import { TEMPLATE_KEYS } from "@/lib/tadabbur-templates";
 import { SURAHS, surahByNumber, type QuranUnit } from "@/lib/quran-data";
 import {
   AlertDialog,
@@ -29,7 +31,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { MapPin, Bell, Globe, LogOut, LogIn, Check, BookOpen, ListChecks, Mic, MessageSquarePlus, ShieldCheck, Sparkles, X } from "lucide-react";
+import { MapPin, Bell, Globe, LogOut, LogIn, Check, BookOpen, ListChecks, Mic, MessageSquarePlus, NotebookPen, Palette, ShieldCheck, Sparkles, X } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 
 const QURAN_UNITS: QuranUnit[] = ["juz", "ayat", "surah"];
@@ -176,7 +178,7 @@ function SettingsPage() {
                 className={`h-10 rounded-lg text-sm font-medium ${
                   lang === l.key
                     ? "bg-ink text-sand"
-                    : "bg-white border border-zinc-200 text-zinc-600"
+                    : "bg-surface border border-surface text-zinc-600"
                 }`}
               >
                 {l.label}
@@ -195,7 +197,7 @@ function SettingsPage() {
                   key={p.key}
                   data-testid={`preset-${p.key}`}
                   className={`flex items-center gap-3 p-3 rounded-lg border ${
-                    current ? "border-gold/40 bg-gold/5" : "border-zinc-200 bg-white"
+                    current ? "border-gold/40 bg-gold/5" : "border-surface bg-surface"
                   }`}
                 >
                   <div className="flex-1 min-w-0">
@@ -229,7 +231,7 @@ function SettingsPage() {
             {ALL_TASK_IDS.map((id) => (
               <label
                 key={id}
-                className="flex items-center gap-3 p-2.5 rounded-lg bg-white border border-zinc-200 cursor-pointer"
+                className="flex items-center gap-3 p-2.5 rounded-lg bg-surface border border-surface cursor-pointer"
               >
                 <input
                   type="checkbox"
@@ -252,11 +254,66 @@ function SettingsPage() {
                   key={r.key}
                   onClick={() => update({ reciter: r.key })}
                   className={`w-full flex items-center gap-3 p-3 rounded-lg border text-start ${
-                    active ? "border-gold/40 bg-gold/5" : "border-zinc-200 bg-white"
+                    active ? "border-gold/40 bg-gold/5" : "border-surface bg-surface"
                   }`}
                 >
                   <span className="font-arabic text-ink flex-1">{r.arabic}</span>
                   {lang !== "ar" && <span className="text-xs text-zinc-500">{r.translit}</span>}
+                  {active && <Check className="size-4 text-gold shrink-0" />}
+                </button>
+              );
+            })}
+          </div>
+        </Section>
+
+        <Section title={t("theme.section")} icon={<Palette className="size-4" />}>
+          <div className="space-y-3">
+            <p className="text-xs text-zinc-500">{t("theme.desc")}</p>
+            <div className="grid grid-cols-2 gap-2">
+              {APP_THEMES.map((th) => {
+                const active = (profile.appTheme ?? DEFAULT_APP_THEME) === th.key;
+                return (
+                  <button
+                    key={th.key}
+                    onClick={() => {
+                      update({ appTheme: th.key });
+                      applyAppTheme(th.key); // live, no reload
+                    }}
+                    className={`p-3 rounded-lg border text-start ${
+                      active ? "border-gold ring-1 ring-gold/40" : "border-surface"
+                    }`}
+                    style={{ background: th.sand, color: th.foreground }}
+                  >
+                    <span className="flex items-center gap-2">
+                      <span className="size-3 rounded-full" style={{ background: th.gold }} />
+                      <span className="size-3 rounded-full" style={{ background: th.ink }} />
+                      <span className="text-sm font-medium flex-1">{t(`theme.${th.key}`)}</span>
+                      {active && <Check className="size-3.5" style={{ color: th.gold }} />}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </Section>
+
+        <Section title={t("tadabbur.templates")} icon={<NotebookPen className="size-4" />}>
+          <div className="space-y-2">
+            <p className="text-xs text-zinc-500">{t("tadabbur.templatesDesc")}</p>
+            {TEMPLATE_KEYS.map((k) => {
+              const active = (profile.tadabburTemplate ?? "blank") === k;
+              return (
+                <button
+                  key={k}
+                  onClick={() => update({ tadabburTemplate: k })}
+                  className={`w-full flex items-center gap-3 p-3 rounded-lg border text-start ${
+                    active ? "border-gold/40 bg-gold/5" : "border-surface bg-surface"
+                  }`}
+                >
+                  <span className="flex-1 min-w-0">
+                    <span className="block text-sm font-medium text-ink">{t(`template.${k}`)}</span>
+                    <span className="block text-[11px] text-zinc-500">{t(`template.${k}Desc`)}</span>
+                  </span>
                   {active && <Check className="size-4 text-gold shrink-0" />}
                 </button>
               );
@@ -273,7 +330,7 @@ function SettingsPage() {
                     key={k}
                     onClick={() => updateReader({ theme: k })}
                     className={`h-12 rounded-lg text-xs font-medium border ${
-                      reader.theme === k ? "border-gold ring-1 ring-gold/40" : "border-zinc-200"
+                      reader.theme === k ? "border-gold ring-1 ring-gold/40" : "border-surface"
                     }`}
                     style={{ background: READER_THEMES[k].bg, color: READER_THEMES[k].text }}
                   >
@@ -302,7 +359,7 @@ function SettingsPage() {
                 <select
                   value={reader.stripLines}
                   onChange={(e) => updateReader({ stripLines: Number(e.target.value) })}
-                  className="w-full h-10 rounded-lg border border-zinc-200 bg-white px-3 text-sm"
+                  className="w-full h-10 rounded-lg border border-surface bg-surface px-3 text-sm"
                 >
                   {[2, 3, 4, 5, 6].map((n) => (
                     <option key={n} value={n}>{n}</option>
@@ -313,7 +370,7 @@ function SettingsPage() {
                 <select
                   value={reader.scrollStep}
                   onChange={(e) => updateReader({ scrollStep: Number(e.target.value) })}
-                  className="w-full h-10 rounded-lg border border-zinc-200 bg-white px-3 text-sm"
+                  className="w-full h-10 rounded-lg border border-surface bg-surface px-3 text-sm"
                 >
                   {[1, 2, 3].map((n) => (
                     <option key={n} value={n}>{n}</option>
@@ -353,7 +410,7 @@ function SettingsPage() {
               <select
                 value={profile.calcMethod}
                 onChange={(e) => update({ calcMethod: e.target.value })}
-                className="w-full h-10 rounded-lg border border-zinc-200 bg-white px-3 text-sm"
+                className="w-full h-10 rounded-lg border border-surface bg-surface px-3 text-sm"
               >
                 {CALC_METHODS.map((m) => (
                   <option key={m.key} value={m.key}>
@@ -371,7 +428,7 @@ function SettingsPage() {
                     className={`h-10 rounded-lg text-sm font-medium ${
                       profile.madhab === m
                         ? "bg-ink text-sand"
-                        : "bg-white border border-zinc-200 text-zinc-600"
+                        : "bg-surface border border-surface text-zinc-600"
                     }`}
                   >
                     {t(`madhab.${m}`)}
@@ -393,7 +450,7 @@ function SettingsPage() {
                     className={`h-10 rounded-lg text-sm font-medium ${
                       (profile.quranUnit ?? "juz") === u
                         ? "bg-ink text-sand"
-                        : "bg-white border border-zinc-200 text-zinc-600"
+                        : "bg-surface border border-surface text-zinc-600"
                     }`}
                   >
                     {t(`unit.${u}`)}
@@ -408,7 +465,7 @@ function SettingsPage() {
                   min={1}
                   value={profile.quranGoalDays}
                   onChange={(e) => update({ quranGoalDays: Math.max(1, Number(e.target.value) || 60) })}
-                  className="w-24 h-10 rounded-lg border border-zinc-200 bg-white px-3 text-sm"
+                  className="w-24 h-10 rounded-lg border border-surface bg-surface px-3 text-sm"
                 />
                 <span className="text-sm text-zinc-500">{t("settings.days")}</span>
               </div>
@@ -422,7 +479,7 @@ function SettingsPage() {
                   return (
                     <div
                       key={`${g.surah}-${g.cadence}-${i}`}
-                      className="flex items-center gap-2 p-2.5 rounded-lg bg-white border border-zinc-200"
+                      className="flex items-center gap-2 p-2.5 rounded-lg bg-surface border border-surface"
                     >
                       <span className="font-arabic text-ink">{info.arabic}</span>
                       {lang !== "ar" && (
@@ -448,7 +505,7 @@ function SettingsPage() {
                   <select
                     value={goalSurah}
                     onChange={(e) => setGoalSurah(Number(e.target.value))}
-                    className="w-full h-10 rounded-lg border border-zinc-200 bg-white px-3 text-sm"
+                    className="w-full h-10 rounded-lg border border-surface bg-surface px-3 text-sm"
                   >
                     {SURAHS.map((s) => (
                       <option key={s.n} value={s.n}>
@@ -460,7 +517,7 @@ function SettingsPage() {
                     <select
                       value={goalCadence}
                       onChange={(e) => setGoalCadence(e.target.value as "daily" | "weekly")}
-                      className="h-10 rounded-lg border border-zinc-200 bg-white px-3 text-sm"
+                      className="h-10 rounded-lg border border-surface bg-surface px-3 text-sm"
                     >
                       <option value="daily">{t("settings.everyDay")}</option>
                       <option value="weekly">{t("settings.weekly")}</option>
@@ -469,7 +526,7 @@ function SettingsPage() {
                       <select
                         value={goalWeekday}
                         onChange={(e) => setGoalWeekday(Number(e.target.value))}
-                        className="h-10 rounded-lg border border-zinc-200 bg-white px-3 text-sm"
+                        className="h-10 rounded-lg border border-surface bg-surface px-3 text-sm"
                       >
                         {[0, 1, 2, 3, 4, 5, 6].map((d) => (
                           <option key={d} value={d}>
@@ -543,7 +600,7 @@ function SettingsPage() {
               <p className="text-xs text-zinc-500">{t("settings.syncDesc")}</p>
               <button
                 onClick={() => supabase.auth.signOut()}
-                className="w-full h-10 rounded-lg border border-zinc-200 text-sm font-medium text-ink flex items-center justify-center gap-2"
+                className="w-full h-10 rounded-lg border border-surface text-sm font-medium text-ink flex items-center justify-center gap-2"
               >
                 <LogOut className="size-4" /> {t("settings.signOut")}
               </button>
@@ -634,7 +691,7 @@ function NumInput({
           const v = e.target.value;
           onChange(v === "" ? undefined : Number(v));
         }}
-        className="w-full h-10 rounded-lg border border-zinc-200 bg-white px-3 text-sm tabular-nums"
+        className="w-full h-10 rounded-lg border border-surface bg-surface px-3 text-sm tabular-nums"
       />
     </Field>
   );

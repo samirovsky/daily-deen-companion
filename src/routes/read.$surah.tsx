@@ -9,10 +9,12 @@ import { useI18n } from "@/lib/i18n";
 import { PlayButton } from "@/components/PlayButton";
 import {
   DEFAULT_READER,
+  FlowingSurah,
   READER_THEMES,
   readerSettings,
   readerSourceId,
   startReaderPlayback,
+  useEstimatedAyah,
 } from "@/components/QuranReader";
 import { ArrowLeft } from "lucide-react";
 
@@ -31,44 +33,44 @@ function ReadPage() {
   const surahNum = Number(surahParam);
   const { t, lang } = useI18n();
   const playback = usePlayback();
-  // Settings come from localStorage — adopt them after hydration so the
-  // server-rendered default theme is reliably replaced client-side.
-  const [settings, setSettings] = useState(() => ({ ...DEFAULT_READER }));
+  // Settings live in localStorage; adopt them after mount so the hydrated
+  // markup matches what the server rendered.
+  const [settings, setSettings] = useState({ ...DEFAULT_READER });
   useEffect(() => {
     setSettings(readerSettings());
   }, []);
   const theme = READER_THEMES[settings.theme];
   const info = surahByNumber(surahNum);
   const [ayat, setAyat] = useState<string[] | null>(null);
-  const ayahRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const currentRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     if (!info) return;
     let alive = true;
-    loadSurahText(surahNum).then((a) => alive && setAyat(a)).catch(() => {});
+    loadSurahText(surahNum)
+      .then((a) => alive && setAyat(a))
+      .catch(() => {});
     return () => {
       alive = false;
     };
   }, [surahNum, info]);
 
   const active = playback.source === readerSourceId(surahNum) && playback.status !== "idle";
-  const currentAyah = active ? playback.ayah ?? 0 : 0;
   const playing = active && playback.status === "playing";
+  const currentAyah = useEstimatedAyah(ayat, playing);
 
-  // Keep the sounding ayah vertically centered while playing — recited ayat
-  // remain visible (dimmed) above, upcoming ayat below. Manual scrolling is
-  // respected while paused.
+  // Keep the sounding ayah vertically centered while playing, so recited ayat
+  // stay visible above and upcoming ones below. Manual scrolling is respected
+  // while paused.
   useEffect(() => {
     if (!playing || !currentAyah) return;
-    if ((currentAyah - 1) % Math.max(1, settings.scrollStep) !== 0 && currentAyah !== 1) return;
-    const el = ayahRefs.current[currentAyah - 1];
+    const el = currentRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
-    window.scrollTo({
-      top: window.scrollY + rect.top - window.innerHeight / 2 + rect.height / 2,
-      behavior: "smooth",
-    });
-  }, [currentAyah, playing, settings.scrollStep]);
+    const delta = rect.top - window.innerHeight / 2 + rect.height / 2;
+    if (Math.abs(delta) < 40) return; // already centred — avoid jitter
+    window.scrollTo({ top: window.scrollY + delta, behavior: "smooth" });
+  }, [currentAyah, playing]);
 
   if (!info) {
     return (
@@ -100,60 +102,37 @@ function ReadPage() {
       </header>
 
       <main className="max-w-2xl mx-auto px-6 pt-8" style={{ paddingBottom: "45vh" }}>
-        {surahNum !== 9 && surahNum !== 1 && (
-          <p className="font-arabic text-center mb-8 opacity-80" style={{ fontSize: settings.fontSize * 0.85 }}>
-            بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
-          </p>
-        )}
+        {/* No separate basmala header: the Uthmani text already opens every
+            surah (except At-Tawbah) with it as part of the first ayah. */}
         {ayat ? (
-          <div className="space-y-1" style={{ paddingTop: "20vh" }}>
-            {ayat.map((text, i) => {
-              const n = i + 1;
-              const isCurrent = active && currentAyah === n;
-              const isPast = active && currentAyah > n;
-              return (
-                <div
-                  key={n}
-                  ref={(el) => {
-                    ayahRefs.current[i] = el;
-                  }}
-                  className="font-arabic rtl text-right rounded-xl px-4 py-2"
-                  style={{
-                    fontSize: settings.fontSize,
-                    lineHeight: 1.9,
-                    background: isCurrent ? theme.highlight : undefined,
-                    color: isPast ? theme.dim : theme.text,
-                    transition: "background 0.5s, color 0.5s",
-                  }}
-                >
-                  {isCurrent ? (
-                    <ReaderAyahWords text={text} wordColor={theme.word} />
-                  ) : (
-                    text
-                  )}{" "}
-                  <span style={{ color: theme.word, opacity: 0.75, fontSize: settings.fontSize * 0.7 }}>
-                    ﴿{n}﴾
-                  </span>
-                </div>
-              );
-            })}
+          <div style={{ paddingTop: "20vh" }}>
+            <FlowingSurah
+              ayat={ayat}
+              currentAyah={currentAyah}
+              theme={theme}
+              fontSize={settings.fontSize}
+              currentRef={currentRef}
+            />
           </div>
         ) : (
           <p className="text-center opacity-50 py-20">…</p>
         )}
       </main>
 
-      <div className="fixed bottom-0 inset-x-0 px-6 pb-6 pt-10" style={{ background: `linear-gradient(transparent, ${theme.bg} 55%)` }}>
+      <div
+        className="fixed bottom-0 inset-x-0 px-6 pb-6 pt-10"
+        style={{ background: `linear-gradient(transparent, ${theme.bg} 55%)` }}
+      >
         <div className="max-w-2xl mx-auto">
           <PlayButton
             sourceId={readerSourceId(surahNum)}
-            onStart={() => startReaderPlayback(surahNum, info.ayat)}
+            onStart={() => startReaderPlayback(surahNum)}
             variant="bar"
             className="w-full flex items-center gap-3 p-4 rounded-2xl bg-ink text-sand shadow-lg"
           >
             <span className="flex-1 text-start text-sm font-medium">
               {active && currentAyah
-                ? t("reader.ayahOf", { a: currentAyah, b: info.ayat })
+                ? t("reader.ayahAbout", { a: currentAyah, b: info.ayat })
                 : t("guide.play")}
             </span>
             <span className="text-[10px] uppercase tracking-widest opacity-60">
@@ -163,35 +142,5 @@ function ReadPage() {
         </div>
       </div>
     </div>
-  );
-}
-
-// Local wrapper so the route file stays self-contained for the word glide.
-import { getAudioProgress } from "@/lib/recitation";
-import { useMemo } from "react";
-
-function ReaderAyahWords({ text, wordColor }: { text: string; wordColor: string }) {
-  const words = useMemo(() => text.split(/\s+/), [text]);
-  const [idx, setIdx] = useState(-1);
-  useEffect(() => {
-    let raf = 0;
-    const tick = () => {
-      const p = getAudioProgress();
-      if (p && p.duration > 0) {
-        setIdx(Math.min(words.length - 1, Math.floor((p.time / p.duration) * words.length)));
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [words.length]);
-  return (
-    <>
-      {words.map((w, i) => (
-        <span key={i} style={i <= idx ? { color: wordColor } : undefined} className="transition-colors duration-300">
-          {w}{" "}
-        </span>
-      ))}
-    </>
   );
 }
