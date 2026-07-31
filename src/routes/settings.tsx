@@ -1,4 +1,3 @@
-import { canonical } from "@/lib/site";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { BottomNav } from "@/components/BottomNav";
@@ -51,7 +50,6 @@ export const Route = createFileRoute("/settings")({
       { property: "og:title", content: "Settings — Sakina" },
       { property: "og:description", content: "Configure prayer method, location, and notifications." },
     ],
-    links: [canonical("/settings")],
   }),
   component: SettingsPage,
 });

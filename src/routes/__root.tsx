@@ -4,13 +4,14 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { siteUrl } from "../lib/site";
+import { absUrl, siteUrl } from "../lib/site";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { I18nProvider } from "../lib/i18n";
 import { REMOTE_SYNC_EVENT, initSync } from "../lib/sync";
@@ -102,25 +103,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:url", content: siteUrl() },
       { name: "twitter:card", content: "summary" },
     ],
-    scripts: [
-      {
-        type: "application/ld+json",
-        // Truthful facts only: name, purpose, languages, and that it is free.
-        // No ratings, reviews, or usage figures — we don't fabricate those.
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "WebApplication",
-          name: "Sakina — Daily Deen Companion",
-          url: siteUrl(),
-          description:
-            "A daily Islamic companion for prayers, Quran reading, adhkar, and habit tracking.",
-          applicationCategory: "LifestyleApplication",
-          operatingSystem: "Web",
-          inLanguage: ["en", "fr", "ar"],
-          isAccessibleForFree: true,
-        }),
-      },
-    ],
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
@@ -138,11 +120,34 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
+// Truthful facts only: name, purpose, languages, and that it is free.
+// No ratings, reviews, or usage figures — we don't fabricate those.
+const JSON_LD = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "Sakina — Daily Deen Companion",
+  url: siteUrl(),
+  description:
+    "A daily Islamic companion for prayers, Quran reading, adhkar, and habit tracking.",
+  applicationCategory: "LifestyleApplication",
+  operatingSystem: "Web",
+  inLanguage: ["en", "fr", "ar"],
+  isAccessibleForFree: true,
+});
+
 function RootShell({ children }: { children: ReactNode }) {
+  // Canonical + JSON-LD are rendered here, in the document shell, because
+  // route-level head() links/scripts only materialize after hydration —
+  // crawlers must see these in the raw server HTML. Private pages get no
+  // canonical (they are noindex and robots-disallowed).
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isPrivate = pathname.startsWith("/admin") || pathname.startsWith("/auth");
   return (
     <html lang="en">
       <head>
         <HeadContent />
+        {!isPrivate && <link rel="canonical" href={absUrl(pathname)} />}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON_LD }} />
       </head>
       <body>
         {children}

@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { loadSurahText } from "@/lib/quran-text";
 import { surahByNumber } from "@/lib/quran-data";
-import { canonical } from "@/lib/site";
 import { loadProfile } from "@/lib/storage";
 import { DEFAULT_RECITER, RECITERS } from "@/lib/recitation";
 import { usePlayback } from "@/lib/use-playback";
@@ -37,7 +36,6 @@ export const Route = createFileRoute("/read/$surah")({
         { property: "og:title", content: title },
         { property: "og:description", content: description },
       ],
-      links: [canonical(`/read/${params.surah}`)],
     };
   },
   component: ReadPage,

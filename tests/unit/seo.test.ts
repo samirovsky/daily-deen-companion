@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FALLBACK_SITE_URL, absUrl, canonical, siteUrl } from "@/lib/site";
+import { FALLBACK_SITE_URL, absUrl, siteUrl } from "@/lib/site";
 import {
   DISALLOWED_ROUTES,
   PUBLIC_ROUTES,
@@ -15,12 +15,9 @@ describe("site origin", () => {
     expect(siteUrl().endsWith("/")).toBe(false);
   });
 
-  it("builds absolute URLs and canonical links from the origin", () => {
+  it("builds absolute URLs from the origin", () => {
     expect(absUrl("/tasbeeh")).toBe(`${FALLBACK_SITE_URL}/tasbeeh`);
-    expect(canonical("/read/2")).toEqual({
-      rel: "canonical",
-      href: `${FALLBACK_SITE_URL}/read/2`,
-    });
+    expect(absUrl("/read/2")).toBe(`${FALLBACK_SITE_URL}/read/2`);
   });
 });
 

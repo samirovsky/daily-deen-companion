@@ -200,3 +200,20 @@ test("robots.txt and sitemap.xml are served and keep private pages out", async (
   expect(sitemapBody).toContain("/read/114");
   expect(sitemapBody).not.toContain("/admin");
 });
+
+test("canonical and structured data are in the raw server HTML, not just after hydration", async ({
+  page,
+}) => {
+  // Crawlers read the served document — head() links/scripts only appear
+  // post-hydration, so these two must come from the root shell.
+  const res = await page.request.get("/read/2");
+  const html = await res.text();
+  expect(html).toContain('rel="canonical"');
+  expect(html).toContain("/read/2");
+  expect(html).toContain("application/ld+json");
+  expect(html).toContain("Surah Al-Baqarah");
+
+  // Private pages carry no canonical.
+  const admin = await page.request.get("/admin");
+  expect(await admin.text()).not.toContain('rel="canonical"');
+});

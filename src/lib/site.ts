@@ -10,12 +10,9 @@ export function siteUrl(): string {
   return FALLBACK_SITE_URL;
 }
 
+// Query strings never carry content in this app, so the canonical URL of any
+// route is siteUrl + bare pathname. The root shell renders the canonical tag
+// (route-level head links don't reach the server-rendered HTML).
 export function absUrl(path: string): string {
   return `${siteUrl()}${path.startsWith("/") ? path : `/${path}`}`;
-}
-
-// Canonical link for a route's head(). Query strings never carry content in
-// this app, so canonicals are always the bare path.
-export function canonical(path: string) {
-  return { rel: "canonical", href: absUrl(path) };
 }
