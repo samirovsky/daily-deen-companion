@@ -5,7 +5,7 @@ import {
   charitiesFor,
   regionFromLocation,
 } from "@/lib/charities";
-import { supportEnabled } from "@/lib/support";
+import { DONATION_URL, supportEnabled } from "@/lib/support";
 
 // The directory suggests real organizations for real money — the invariants
 // here are integrity guarantees, not style checks.
@@ -76,9 +76,14 @@ describe("region guess from stored location", () => {
 });
 
 describe("support link", () => {
-  it("stays hidden unless a real https donation URL is configured", () => {
-    // In the test environment no VITE_DONATION_URL is set, so every support
-    // surface must be absent rather than pointing at an empty href.
-    expect(supportEnabled()).toBe(false);
+  it("is enabled only by a real https donation URL — never an empty or insecure href", () => {
+    // VITE_DONATION_URL may or may not be configured in the build environment.
+    // The invariant either way: support surfaces show up iff the URL is a
+    // well-formed https link, so no button can ever point at "" or http://.
+    if (supportEnabled()) {
+      expect(DONATION_URL).toMatch(/^https:\/\/\S+$/);
+    } else {
+      expect(/^https:\/\//.test(DONATION_URL)).toBe(false);
+    }
   });
 });

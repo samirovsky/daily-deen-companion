@@ -1,3 +1,4 @@
+import { canonical } from "@/lib/site";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { BottomNav } from "@/components/BottomNav";
@@ -32,7 +33,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { MapPin, Bell, Globe, Heart, LogOut, LogIn, Check, BookOpen, ListChecks, Mic, MessageSquarePlus, NotebookPen, Palette, ShieldCheck, Sparkles, X } from "lucide-react";
+import { MapPin, Bell, Globe, Heart, LogOut, Check, BookOpen, ListChecks, Mic, MessageSquarePlus, NotebookPen, Palette, ShieldCheck, Sparkles, X } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 
 const QURAN_UNITS: QuranUnit[] = ["juz", "ayat", "surah"];
@@ -50,6 +51,7 @@ export const Route = createFileRoute("/settings")({
       { property: "og:title", content: "Settings — Sakina" },
       { property: "og:description", content: "Configure prayer method, location, and notifications." },
     ],
+    links: [canonical("/settings")],
   }),
   component: SettingsPage,
 });
@@ -647,15 +649,9 @@ function SettingsPage() {
               </button>
             </div>
           ) : (
-            <div className="space-y-3">
-              <p className="text-xs text-zinc-500">{t("settings.signInDesc")}</p>
-              <Link
-                to="/auth"
-                className="w-full h-10 rounded-lg bg-ink text-sand text-sm font-medium flex items-center justify-center gap-2"
-              >
-                <LogIn className="size-4" /> {t("settings.signInRegister")}
-              </Link>
-            </div>
+            // No sign-in entry point here by design: the app is local-first and
+            // anonymous. The only sign-in surface is the /admin URL itself.
+            <p className="text-xs text-zinc-500">{t("settings.localData")}</p>
           )}
         </Section>
       </main>

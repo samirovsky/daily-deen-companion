@@ -1,3 +1,4 @@
+import { canonical } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { z } from "zod";
@@ -19,6 +20,7 @@ export const Route = createFileRoute("/tasbeeh")({
       { property: "og:title", content: "Tasbeeh — Sakina" },
       { property: "og:description", content: "Digital tasbeeh counter for daily dhikr." },
     ],
+    links: [canonical("/tasbeeh")],
   }),
   component: TasbeehPage,
 });

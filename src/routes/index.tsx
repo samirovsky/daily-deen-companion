@@ -1,3 +1,4 @@
+import { canonical } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { DateHeader } from "@/components/DateHeader";
@@ -41,6 +42,7 @@ export const Route = createFileRoute("/")({
         content: "Your daily Islamic dashboard for prayers, Quran, and adhkar.",
       },
     ],
+    links: [canonical("/")],
   }),
   component: TodayPage,
 });

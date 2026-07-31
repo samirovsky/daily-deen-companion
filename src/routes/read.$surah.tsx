@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { loadSurahText } from "@/lib/quran-text";
 import { surahByNumber } from "@/lib/quran-data";
+import { canonical } from "@/lib/site";
 import { loadProfile } from "@/lib/storage";
 import { DEFAULT_RECITER, RECITERS } from "@/lib/recitation";
 import { usePlayback } from "@/lib/use-playback";
@@ -21,12 +22,24 @@ import {
 import { ArrowLeft } from "lucide-react";
 
 export const Route = createFileRoute("/read/$surah")({
-  head: () => ({
-    meta: [
-      { title: "Quran Reader — Sakina" },
-      { name: "description", content: "Follow-the-reciter Quran reading view." },
-    ],
-  }),
+  head: ({ params }) => {
+    const info = surahByNumber(Number(params.surah));
+    const title = info
+      ? `Surah ${info.translit} (${info.arabic}) — Sakina`
+      : "Quran Reader — Sakina";
+    const description = info
+      ? `Read Surah ${info.translit} — ${info.ayat} ayat, in the original Arabic with follow-the-reciter audio.`
+      : "Follow-the-reciter Quran reading view.";
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+      ],
+      links: [canonical(`/read/${params.surah}`)],
+    };
+  },
   component: ReadPage,
 });
 

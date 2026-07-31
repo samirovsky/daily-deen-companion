@@ -174,3 +174,29 @@ test("feedback can be submitted without an account", async ({ page }) => {
   expect(body.user_id ?? null).toBeNull();
   expect(body.category).toBe("idea");
 });
+
+test("the admin page offers OTP sign-in when signed out — never a blank screen", async ({
+  page,
+}) => {
+  await page.goto("/admin");
+  await waitForHydration(page);
+  // Signed out: the one and only sign-in surface in the app appears here.
+  await expect(page.getByTestId("otp-email")).toBeVisible();
+  await expect(page.getByTestId("otp-send")).toBeVisible();
+  // No password field and no OAuth buttons on the admin sign-in.
+  await expect(page.locator('input[type="password"]')).toHaveCount(0);
+});
+
+test("robots.txt and sitemap.xml are served and keep private pages out", async ({ page }) => {
+  const robots = await page.request.get("/robots.txt");
+  expect(robots.status()).toBe(200);
+  const robotsBody = await robots.text();
+  expect(robotsBody).toContain("Disallow: /admin");
+  expect(robotsBody).toContain("Sitemap:");
+
+  const sitemap = await page.request.get("/sitemap.xml");
+  expect(sitemap.status()).toBe(200);
+  const sitemapBody = await sitemap.text();
+  expect(sitemapBody).toContain("/read/114");
+  expect(sitemapBody).not.toContain("/admin");
+});

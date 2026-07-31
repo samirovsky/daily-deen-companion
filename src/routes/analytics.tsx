@@ -1,3 +1,4 @@
+import { canonical } from "@/lib/site";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { BottomNav } from "@/components/BottomNav";
@@ -14,6 +15,7 @@ export const Route = createFileRoute("/analytics")({
       { property: "og:title", content: "Analytics — Sakina" },
       { property: "og:description", content: "Streaks, prayer consistency, and Quran progress." },
     ],
+    links: [canonical("/analytics")],
   }),
   component: AnalyticsPage,
 });

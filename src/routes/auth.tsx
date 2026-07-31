@@ -1,7 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
 import { useI18n } from "@/lib/i18n";
 import { Moon } from "lucide-react";
 
@@ -9,6 +8,7 @@ export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
       { title: "Sign in — Sakina" },
+      { name: "robots", content: "noindex" },
       { name: "description", content: "Sign in to sync your Islamic journey across devices." },
       { property: "og:title", content: "Sign in — Sakina" },
       { property: "og:description", content: "Sign in to sync your daily practice." },
@@ -56,17 +56,18 @@ function AuthPage() {
     }
   };
 
+  // Standard Supabase OAuth. The old Lovable proxy called /~oauth/initiate on
+  // the current origin — an endpoint that only exists on Lovable hosting, so it
+  // 404'd on Vercel. This path works on any host once the Google provider has
+  // real client credentials (see docs/OPERATIONS.md).
   const google = async () => {
     setError(null);
-    const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin,
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: window.location.origin },
     });
-    if (result.error) {
-      setError(result.error.message ?? t("auth.googleError"));
-      return;
-    }
-    if (result.redirected) return;
-    nav({ to: "/" });
+    if (error) setError(error.message ?? t("auth.googleError"));
+    // On success the browser navigates away to Google.
   };
 
   return (

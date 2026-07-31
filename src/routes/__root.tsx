@@ -10,6 +10,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import { siteUrl } from "../lib/site";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { I18nProvider } from "../lib/i18n";
 import { REMOTE_SYNC_EVENT, initSync } from "../lib/sync";
@@ -97,7 +98,28 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "Track prayers, Quran, adhkar, and daily disciplines with a calm, dignified interface designed for consistency.",
       },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:site_name", content: "Sakina" },
+      { property: "og:url", content: siteUrl() },
+      { name: "twitter:card", content: "summary" },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        // Truthful facts only: name, purpose, languages, and that it is free.
+        // No ratings, reviews, or usage figures — we don't fabricate those.
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "WebApplication",
+          name: "Sakina — Daily Deen Companion",
+          url: siteUrl(),
+          description:
+            "A daily Islamic companion for prayers, Quran reading, adhkar, and habit tracking.",
+          applicationCategory: "LifestyleApplication",
+          operatingSystem: "Web",
+          inLanguage: ["en", "fr", "ar"],
+          isAccessibleForFree: true,
+        }),
+      },
     ],
     links: [
       { rel: "stylesheet", href: appCss },

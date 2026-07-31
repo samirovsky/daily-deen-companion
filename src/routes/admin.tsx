@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { OtpSignIn } from "@/components/OtpSignIn";
 import { useI18n } from "@/lib/i18n";
-import { AlertTriangle, ArrowLeft, Check, MessageSquare, RefreshCw } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Check, LogOut, MessageSquare, RefreshCw } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 
 // Private operations panel. Access is enforced by RLS (public.is_admin()):
@@ -50,7 +51,8 @@ type Filter = "open" | "all";
 
 function AdminPage() {
   const { t, locale } = useI18n();
-  const [session, setSession] = useState<Session | null>(null);
+  // undefined = still resolving; null = definitely signed out.
+  const [session, setSession] = useState<Session | null | undefined>(undefined);
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const [tab, setTab] = useState<Tab>("errors");
   const [filter, setFilter] = useState<Filter>("open");
@@ -67,10 +69,12 @@ function AdminPage() {
   }, []);
 
   useEffect(() => {
-    if (!session) {
+    if (session === undefined) return; // still resolving — keep "checking"
+    if (session === null) {
       setIsAdmin(false);
       return;
     }
+    setIsAdmin(null); // re-checking for the new session — avoids a stale "denied" flash
     supabase.rpc("is_admin").then(({ data }) => setIsAdmin(data === true));
   }, [session]);
 
@@ -113,18 +117,44 @@ function AdminPage() {
   const when = (iso: string) =>
     new Date(iso).toLocaleString(locale, { dateStyle: "short", timeStyle: "short" });
 
+  // Three explicit non-admin states — never a blank screen:
+  // resolving (brief), signed out (OTP sign-in lives ONLY here, on /admin),
+  // signed in but not the admin (denied + sign out).
   if (isAdmin === null) {
-    return <Shell>{null}</Shell>;
+    return (
+      <Shell>
+        <p className="text-center text-xs text-zinc-400 py-16">{t("admin.checking")}</p>
+      </Shell>
+    );
+  }
+
+  if (!session) {
+    return (
+      <Shell>
+        <div className="py-8">
+          <OtpSignIn />
+        </div>
+      </Shell>
+    );
   }
 
   if (!isAdmin) {
     return (
       <Shell>
-        <div className="text-center py-16 space-y-3">
+        <div className="text-center py-16 space-y-4">
           <p className="text-sm text-zinc-500">{t("admin.denied")}</p>
-          <Link to="/" className="text-xs text-gold">
-            ← {t("nav.today")}
-          </Link>
+          <p className="text-xs text-zinc-400">{session.user.email}</p>
+          <button
+            onClick={() => void supabase.auth.signOut()}
+            className="mx-auto h-9 px-4 rounded-lg border border-surface bg-surface text-xs font-medium text-ink flex items-center justify-center gap-2"
+          >
+            <LogOut className="size-3.5" /> {t("settings.signOut")}
+          </button>
+          <div>
+            <Link to="/" className="text-xs text-gold">
+              ← {t("nav.today")}
+            </Link>
+          </div>
         </div>
       </Shell>
     );
