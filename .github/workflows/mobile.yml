@@ -93,7 +93,9 @@ jobs:
 
   ios:
     needs: web-bundle
-    runs-on: macos-15
+    # Apple requires the iOS 26 SDK for App Store Connect uploads; the
+    # macos-26 image carries Xcode 26.
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
