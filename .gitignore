@@ -40,3 +40,4 @@ android/.gradle/
 android/app/build/
 android/build/
 android/local.properties
+ios/App/build-device/
