@@ -1,0 +1,159 @@
+# Mobile CI/CD — two tiers.
+#
+# Tier 1 (always): every push to main produces downloadable artifacts —
+#   the web bundle, a debug-signed Android APK, an unsigned release AAB,
+#   and an unsigned iOS archive. No accounts or secrets needed.
+#
+# Tier 2 (activates when secrets exist, never fails when they don't):
+#   - Android: signs the AAB and uploads to the Google Play internal track
+#     when ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD /
+#     ANDROID_KEY_ALIAS / PLAY_SERVICE_ACCOUNT_JSON are set.
+#   - iOS: signs and uploads to TestFlight when APPSTORE_ISSUER_ID /
+#     APPSTORE_KEY_ID / APPSTORE_P8 are set.
+#   Secret names and creation steps: docs/OPERATIONS.md §5.
+#
+# Versions come from package.json only (scripts/apply-app-version.mjs).
+name: mobile
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  web-bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build:mobile
+        env:
+          APP_VERSION: ${{ github.sha }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-bundle
+          path: dist/mobile
+          retention-days: 14
+
+  android:
+    needs: web-bundle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-bundle
+          path: dist/mobile
+      - run: node scripts/apply-app-version.mjs
+      - run: npx cap sync android
+      - name: Build debug APK + unsigned release AAB
+        working-directory: android
+        run: ./gradlew assembleDebug bundleRelease --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-release-aab-unsigned
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 14
+      # ---- Tier 2: sign + upload to Play internal track ----
+      - name: Check for Play signing secrets
+        id: play
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          SA: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: echo "enabled=${{ env.KS != '' && env.SA != '' }}" >> "$GITHUB_OUTPUT"
+      - name: Sign release AAB
+        if: steps.play.outputs.enabled == 'true'
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          echo "$KS" | base64 -d > /tmp/upload.keystore
+          jarsigner -keystore /tmp/upload.keystore -storepass "$KS_PASS" \
+            android/app/build/outputs/bundle/release/app-release.aab "$KEY_ALIAS"
+      - name: Upload to Google Play internal track
+        if: steps.play.outputs.enabled == 'true'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: app.sakina.companion
+          releaseFiles: android/app/build/outputs/bundle/release/app-release.aab
+          track: internal
+
+  ios:
+    needs: web-bundle
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-bundle
+          path: dist/mobile
+      - run: node scripts/apply-app-version.mjs
+      - run: npx cap sync ios
+      - name: Build unsigned archive
+        working-directory: ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/App.xcarchive \
+            CODE_SIGNING_ALLOWED=NO archive
+          ditto -c -k --keepParent build/App.xcarchive build/App.xcarchive.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-archive-unsigned
+          path: ios/App/build/App.xcarchive.zip
+          retention-days: 14
+      # ---- Tier 2: sign + upload to TestFlight ----
+      - name: Check for App Store Connect secrets
+        id: asc
+        env:
+          P8: ${{ secrets.APPSTORE_P8 }}
+        run: echo "enabled=${{ env.P8 != '' }}" >> "$GITHUB_OUTPUT"
+      - name: Sign and upload to TestFlight
+        if: steps.asc.outputs.enabled == 'true'
+        working-directory: ios/App
+        env:
+          APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+          APPSTORE_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          APPSTORE_P8: ${{ secrets.APPSTORE_P8 }}
+        run: |
+          mkdir -p ~/.appstoreconnect/private_keys
+          echo "$APPSTORE_P8" > ~/.appstoreconnect/private_keys/AuthKey_${APPSTORE_KEY_ID}.p8
+          xcodebuild -project App.xcodeproj -scheme App -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/App-signed.xcarchive \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath ~/.appstoreconnect/private_keys/AuthKey_${APPSTORE_KEY_ID}.p8 \
+            -authenticationKeyID "$APPSTORE_KEY_ID" \
+            -authenticationKeyIssuerID "$APPSTORE_ISSUER_ID" \
+            archive
+          cat > /tmp/export.plist <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive \
+            -archivePath build/App-signed.xcarchive \
+            -exportOptionsPlist /tmp/export.plist \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath ~/.appstoreconnect/private_keys/AuthKey_${APPSTORE_KEY_ID}.p8 \
+            -authenticationKeyID "$APPSTORE_KEY_ID" \
+            -authenticationKeyIssuerID "$APPSTORE_ISSUER_ID"
