@@ -145,3 +145,85 @@ pages give search engines real, original-Arabic content to index.
   (used by the prayer-location picker).
 - `/admin` responses are `no-store` (never CDN-cached) and `noindex`, and the
   route is absent from the sitemap and disallowed in robots.txt.
+
+---
+
+## 5. Mobile apps (iOS, iPadOS, Android)
+
+### How it's built
+
+The native apps are Capacitor shells around the exact production web bundle
+(`npm run build:mobile` → `dist/mobile`), so they run **fully offline** for
+everything local-first; only recitation audio, Supabase sync, and charity
+links need a network. The iOS target is universal (iPhone + iPad — that IS
+the iPadOS app). App identity (name/bundle id `app.sakina.companion`) lives
+in `capacitor.config.json` only; versions come from `package.json` only.
+Changing the bundle id after a store release creates a brand-new app in the
+stores — don't.
+
+### What CI produces per commit today (no accounts needed)
+
+Every push to main runs `.github/workflows/mobile.yml`: web bundle, a
+debug-signed Android APK (directly installable on any Android device with
+developer mode), an unsigned release AAB, and an unsigned iOS archive — all
+downloadable from the workflow run's Artifacts section for 14 days.
+
+### What activates when you add secrets (store delivery)
+
+Nothing ships to any store until you complete these; store review timelines
+and outcomes are Apple's and Google's, not ours — no promises.
+
+**Apple (TestFlight), in order:**
+1. Join the Apple Developer Program — developer.apple.com/programs ($99/year).
+2. App Store Connect → Users and Access → Integrations → App Store Connect
+   API → generate a **Team key** with App Manager role. Note the Issuer ID
+   and Key ID, download the .p8 once.
+3. App Store Connect → My Apps → "+" → New App: platform iOS, bundle ID
+   `app.sakina.companion` (register it at developer.apple.com/account →
+   Identifiers first), name Sakina.
+4. GitHub repo → Settings → Secrets and variables → Actions → add:
+   - `APPSTORE_ISSUER_ID` — the Issuer ID
+   - `APPSTORE_KEY_ID` — the Key ID
+   - `APPSTORE_P8` — full contents of the .p8 file
+5. Next push to main lands in TestFlight automatically.
+
+**Google (Play internal track), in order:**
+1. Create a Play Console developer account — play.google.com/console ($25 once).
+2. Generate an upload keystore locally (keep it forever; losing it means a
+   painful key reset):
+   `keytool -genkey -v -keystore upload.keystore -alias sakina -keyalg RSA -keysize 2048 -validity 10000`
+3. Play Console → create the app (package `app.sakina.companion`) → complete
+   the app content declarations; upload the FIRST AAB manually (Play requires
+   a manual first upload to an internal track).
+4. Play Console → Setup → API access → create a service account with Release
+   Manager permission; download its JSON key.
+5. GitHub secrets:
+   - `ANDROID_KEYSTORE_BASE64` — `base64 -i upload.keystore | pbcopy`
+   - `ANDROID_KEYSTORE_PASSWORD` — the keystore password
+   - `ANDROID_KEY_ALIAS` — `sakina`
+   - `PLAY_SERVICE_ACCOUNT_JSON` — full JSON key contents
+6. Subsequent pushes upload to the internal track automatically.
+
+**Both stores will also ask for**: a privacy policy URL (the app collects no
+personal data by default — write that honestly), screenshots (iPhone, iPad,
+Android phone), and content-rating questionnaires.
+
+### Local dev machine notes
+
+- `npm run build:mobile && npx cap sync` refreshes both native projects.
+- This Mac currently pairs Xcode 16.2 with a newer macOS; Apple's asset-catalog
+  compiler (actool) fails on-device-and-simulator builds with "Failed to launch
+  AssetCatalogSimulatorAgent" until Xcode is updated from the App Store. The
+  app itself compiles and runs (verified with the catalog temporarily
+  excluded); CI's macOS runners are unaffected.
+- The live simulator panel in Claude Code needs:
+  `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`
+- Android Studio (or the Android SDK) is not installed locally; Android builds
+  run in CI. Install Android Studio if you want local emulator runs.
+
+### Known v1 limitation
+
+The native status bar keeps default styling (the @capacitor/status-bar
+plugin's current release does not compile against Capacitor 8's iOS package —
+upstream bug). On night themes the top clock/battery icons may be lower
+contrast. Revisit when the plugin ships a fixed release.

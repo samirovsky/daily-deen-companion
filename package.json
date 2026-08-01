@@ -1,5 +1,6 @@
 {
   "name": "tanstack_start_ts",
+  "version": "1.0.0",
   "private": true,
   "sideEffects": false,
   "type": "module",
@@ -7,6 +8,7 @@
     "dev": "vite dev",
     "prebuild": "node scripts/generate-seo-files.mjs",
     "build": "vite build",
+    "build:mobile": "node scripts/build-mobile.mjs",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
@@ -17,6 +19,10 @@
     "test:load": "echo 'Load tests are manual. See tests/load/README.md' && exit 1"
   },
   "dependencies": {
+    "@capacitor/android": "8.5.0",
+    "@capacitor/cli": "8.5.0",
+    "@capacitor/core": "8.5.0",
+    "@capacitor/ios": "8.5.0",
     "@hookform/resolvers": "^5.2.2",
     "@lovable.dev/cloud-auth-js": "^1.1.2",
     "@radix-ui/react-accordion": "^1.2.12",
