@@ -13,7 +13,7 @@ import type { Session } from "@supabase/supabase-js";
 export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
-      { title: "Admin — Sakina" },
+      { title: "Admin — Daily Ihsan" },
       { name: "robots", content: "noindex" },
     ],
   }),

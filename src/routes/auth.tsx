@@ -7,10 +7,10 @@ import { Moon } from "lucide-react";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Sign in — Sakina" },
+      { title: "Sign in — Daily Ihsan" },
       { name: "robots", content: "noindex" },
       { name: "description", content: "Sign in to sync your Islamic journey across devices." },
-      { property: "og:title", content: "Sign in — Sakina" },
+      { property: "og:title", content: "Sign in — Daily Ihsan" },
       { property: "og:description", content: "Sign in to sync your daily practice." },
     ],
   }),
@@ -74,7 +74,7 @@ function AuthPage() {
     <div className="min-h-screen bg-background geometric-pattern flex flex-col items-center justify-center px-6 py-10">
       <Link to="/" className="mb-8 flex items-center gap-2">
         <Moon className="size-5 text-gold" />
-        <span className="font-serif text-xl text-ink">Sakina</span>
+        <span className="font-serif text-xl text-ink">Daily Ihsan</span>
       </Link>
 
       <div className="w-full max-w-sm card-surface p-6 space-y-5">

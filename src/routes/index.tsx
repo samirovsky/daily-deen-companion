@@ -29,13 +29,13 @@ import { Heart, MapPin, MessageSquarePlus } from "lucide-react";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Today — Sakina" },
+      { title: "Today — Daily Ihsan" },
       {
         name: "description",
         content:
           "Your daily Islamic dashboard: prayers, Quran, adhkar, and reflection — for every day of the year.",
       },
-      { property: "og:title", content: "Today — Sakina" },
+      { property: "og:title", content: "Today — Daily Ihsan" },
       {
         property: "og:description",
         content: "Your daily Islamic dashboard for prayers, Quran, and adhkar.",

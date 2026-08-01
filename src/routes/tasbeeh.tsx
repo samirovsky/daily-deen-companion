@@ -14,9 +14,9 @@ export const Route = createFileRoute("/tasbeeh")({
   validateSearch: searchSchema,
   head: () => ({
     meta: [
-      { title: "Tasbeeh — Sakina" },
+      { title: "Tasbeeh — Daily Ihsan" },
       { name: "description", content: "Digital tasbeeh counter with haptic feedback." },
-      { property: "og:title", content: "Tasbeeh — Sakina" },
+      { property: "og:title", content: "Tasbeeh — Daily Ihsan" },
       { property: "og:description", content: "Digital tasbeeh counter for daily dhikr." },
     ],
   }),
@@ -66,14 +66,14 @@ function TasbeehPage() {
 
   return (
     <div className="min-h-screen bg-background geometric-pattern pb-24 flex flex-col">
-      <header className="pt-10 pb-4 px-6 max-w-md mx-auto w-full">
+      <header className="pt-10 pb-4 px-6 max-w-md lg:max-w-xl mx-auto w-full">
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gold">
           {t("tasbeeh.header")}
         </p>
         <h1 className="text-2xl font-serif font-medium text-ink mt-1">{t("tasbeeh.title")}</h1>
       </header>
 
-      <main className="max-w-md mx-auto px-6 w-full flex-1 flex flex-col gap-6">
+      <main className="max-w-md lg:max-w-xl mx-auto px-6 w-full flex-1 flex flex-col gap-6">
         <div className="flex gap-2 overflow-x-auto pb-2 -mx-1 px-1">
           {TASBEEH_PRESETS.map((p) => (
             <button
@@ -96,7 +96,7 @@ function TasbeehPage() {
 
         <button
           onClick={tick}
-          className="relative flex-1 min-h-[380px] bg-ink rounded-3xl overflow-hidden flex flex-col items-center justify-center gap-6 active:scale-[0.99] transition-transform select-none"
+          className="relative flex-1 min-h-[380px] lg:max-h-[560px] bg-ink rounded-3xl overflow-hidden flex flex-col items-center justify-center gap-6 active:scale-[0.99] transition-transform select-none"
         >
           {/* progress ring */}
           <svg className="absolute inset-6" viewBox="0 0 100 100">

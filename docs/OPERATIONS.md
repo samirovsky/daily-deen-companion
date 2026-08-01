@@ -33,7 +33,7 @@ access), select the **Magic Link** template, and replace the body with:
 
 ```html
 <div style="max-width:480px;margin:0 auto;font-family:Georgia,'Times New Roman',serif;color:#1c1917;background:#fdfaf6;border:1px solid #e7e0d4;border-radius:12px;padding:32px;">
-  <p style="margin:0;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#b8860b;font-weight:bold;">Sakina</p>
+  <p style="margin:0;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#b8860b;font-weight:bold;">Daily Ihsan</p>
   <h1 style="margin:8px 0 0;font-size:22px;font-weight:500;">Your sign-in code</h1>
   <p style="margin:16px 0 0;font-size:14px;line-height:1.6;color:#57534e;">
     Use this one-time code to sign in. It expires in one hour. If you did not
@@ -42,11 +42,11 @@ access), select the **Magic Link** template, and replace the body with:
   <p style="margin:24px 0;text-align:center;">
     <span style="display:inline-block;font-size:32px;letter-spacing:.35em;font-weight:bold;background:#f5f0e8;border:1px solid #e7e0d4;border-radius:10px;padding:14px 22px;">{{ .Token }}</span>
   </p>
-  <p style="margin:0;font-size:12px;color:#a8a29e;">Sakina — Daily Deen Companion</p>
+  <p style="margin:0;font-size:12px;color:#a8a29e;">Daily Ihsan</p>
 </div>
 ```
 
-Set the subject to: `Your Sakina sign-in code`.
+Set the subject to: `Your Daily Ihsan sign-in code`.
 
 The `{{ .Token }}` placeholder is what makes the 6-digit code appear. Until
 you paste this, the default Supabase email is sent instead — it may show a
@@ -63,7 +63,7 @@ own OAuth client. Checklist, in order:
 
 **Google Cloud Console** (console.cloud.google.com):
 1. Create/select a project → **APIs & Services → OAuth consent screen**:
-   External, app name `Sakina`, your support email, add your domain later.
+   External, app name `Daily Ihsan`, your support email, add your domain later.
 2. **APIs & Services → Credentials → Create credentials → OAuth client ID**:
    - Application type: **Web application**
    - Authorized JavaScript origins:
@@ -180,7 +180,7 @@ and outcomes are Apple's and Google's, not ours — no promises.
    and Key ID, download the .p8 once.
 3. App Store Connect → My Apps → "+" → New App: platform iOS, bundle ID
    `app.sakina.companion` (register it at developer.apple.com/account →
-   Identifiers first), name Sakina.
+   Identifiers first), name Daily Ihsan.
 4. GitHub repo → Settings → Secrets and variables → Actions → add:
    - `APPSTORE_ISSUER_ID` — the Issuer ID
    - `APPSTORE_KEY_ID` — the Key ID

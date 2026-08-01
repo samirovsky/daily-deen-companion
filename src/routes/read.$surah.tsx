@@ -24,8 +24,8 @@ export const Route = createFileRoute("/read/$surah")({
   head: ({ params }) => {
     const info = surahByNumber(Number(params.surah));
     const title = info
-      ? `Surah ${info.translit} (${info.arabic}) — Sakina`
-      : "Quran Reader — Sakina";
+      ? `Surah ${info.translit} (${info.arabic}) — Daily Ihsan`
+      : "Quran Reader — Daily Ihsan";
     const description = info
       ? `Read Surah ${info.translit} — ${info.ayat} ayat, in the original Arabic with follow-the-reciter audio.`
       : "Follow-the-reciter Quran reading view.";

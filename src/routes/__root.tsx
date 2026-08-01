@@ -85,21 +85,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { title: "Sakina — Daily Islamic Companion" },
+      { title: "Daily Ihsan — Daily Islamic Companion" },
       {
         name: "description",
         content:
           "A serene year-round Islamic companion for prayers, Quran, adhkar, and habit tracking. Hijri and Gregorian, with a Ramadan mode.",
       },
       { name: "theme-color", content: "#fdfaf6" },
-      { property: "og:title", content: "Sakina — Daily Islamic Companion" },
+      { property: "og:title", content: "Daily Ihsan — Daily Islamic Companion" },
       {
         property: "og:description",
         content:
           "Track prayers, Quran, adhkar, and daily disciplines with a calm, dignified interface designed for consistency.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:site_name", content: "Sakina" },
+      { property: "og:site_name", content: "Daily Ihsan" },
       { property: "og:url", content: siteUrl() },
       { name: "twitter:card", content: "summary" },
     ],
@@ -125,7 +125,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 const JSON_LD = JSON.stringify({
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  name: "Sakina — Daily Deen Companion",
+  name: "Daily Ihsan",
   url: siteUrl(),
   description:
     "A daily Islamic companion for prayers, Quran reading, adhkar, and habit tracking.",

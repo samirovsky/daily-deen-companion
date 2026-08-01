@@ -45,9 +45,9 @@ function weekdayName(day: number, locale: string): string {
 export const Route = createFileRoute("/settings")({
   head: () => ({
     meta: [
-      { title: "Settings — Sakina" },
+      { title: "Settings — Daily Ihsan" },
       { name: "description", content: "Location, calculation method, notifications, and account." },
-      { property: "og:title", content: "Settings — Sakina" },
+      { property: "og:title", content: "Settings — Daily Ihsan" },
       { property: "og:description", content: "Configure prayer method, location, and notifications." },
     ],
   }),
@@ -162,14 +162,14 @@ function SettingsPage() {
 
   return (
     <div className="min-h-screen bg-background geometric-pattern pb-24">
-      <header className="pt-10 pb-6 px-6 max-w-md mx-auto">
+      <header className="pt-10 pb-6 px-6 max-w-md lg:max-w-4xl mx-auto">
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gold">
           {t("settings.header")}
         </p>
         <h1 className="text-2xl font-serif font-medium text-ink mt-1">{t("settings.title")}</h1>
       </header>
 
-      <main className="max-w-md mx-auto px-6 space-y-6">
+      <main className="max-w-md lg:max-w-4xl mx-auto px-6 space-y-6 lg:space-y-0 lg:columns-2 lg:gap-x-10">
         <Section title={t("settings.language")} icon={<Globe className="size-4" />}>
           <div className="grid grid-cols-3 gap-2">
             {LANGS.map((l) => (
@@ -686,7 +686,7 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className="card-surface p-5 space-y-4">
+    <section className="card-surface p-5 space-y-4 lg:break-inside-avoid lg:mb-6">
       <div className="flex items-center gap-2">
         {icon && <span className="text-gold">{icon}</span>}
         <h2 className="text-sm font-semibold text-ink">{title}</h2>

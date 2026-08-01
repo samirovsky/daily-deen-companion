@@ -1,7 +1,7 @@
-// Renders the app icon and splash screens from the app's own branding
-// (ink night background, gold crescent — the identity used across the UI).
-// Outputs the source images @capacitor/assets expects in assets/, then that
-// tool fans them out to every iOS/Android size.
+// Renders the Daily Ihsan app icon and splash screens from the app's own
+// branding: deep ink ground, gold crescent cradling an eight-pointed star
+// (khatam) inside a fine geometric ring. @capacitor/assets fans the sources
+// out to every iOS/Android size.
 import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -10,49 +10,83 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 mkdirSync(join(root, "assets"), { recursive: true });
 
-const INK = "#141210";
-const GOLD = "#c9a227";
+const INK = "#12100d";
 const SAND = "#f5efe2";
 
-// A clean crescent: full disc minus an offset disc, plus a small star.
-const mark = (size) => `
-  <svg width="${size}" height="${size}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+// Eight-pointed star (khatam / rub el hizb): two overlapped squares.
+const khatam = (cx, cy, r, extra) =>
+  `<g transform="translate(${cx},${cy})" ${extra ?? ""}>
+     <rect x="${-r}" y="${-r}" width="${2 * r}" height="${2 * r}" rx="${r * 0.14}"/>
+     <rect x="${-r}" y="${-r}" width="${2 * r}" height="${2 * r}" rx="${r * 0.14}" transform="rotate(45)"/>
+   </g>`;
+
+// The mark: crescent open to the top-right, khatam star nested in its bay,
+// ringed by a whisper-thin double circle with dot accents at the compass
+// points — quiet, geometric, unmistakably Islamic without ornament overload.
+const mark = (size, { ring = true } = {}) => `
+  <svg width="${size}" height="${size}" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
     <defs>
-      <radialGradient id="g" cx="35%" cy="30%" r="90%">
-        <stop offset="0%" stop-color="${GOLD}"/>
-        <stop offset="100%" stop-color="#a07f1a"/>
+      <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#e8c766"/>
+        <stop offset="45%" stop-color="#c9a227"/>
+        <stop offset="100%" stop-color="#8f6f14"/>
+      </linearGradient>
+      <linearGradient id="goldSoft" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#e8c766" stop-opacity="0.55"/>
+        <stop offset="100%" stop-color="#8f6f14" stop-opacity="0.55"/>
+      </linearGradient>
+      <radialGradient id="glow" cx="50%" cy="42%" r="60%">
+        <stop offset="0%" stop-color="#c9a227" stop-opacity="0.16"/>
+        <stop offset="100%" stop-color="#c9a227" stop-opacity="0"/>
       </radialGradient>
     </defs>
-    <path d="M63,10 A42,42 0 1,0 63,90 A34,34 0 1,1 63,10 Z" fill="url(#g)"/>
-    <path d="M72,38 l2.6,6.4 6.4,2.6 -6.4,2.6 -2.6,6.4 -2.6,-6.4 -6.4,-2.6 6.4,-2.6 Z" fill="url(#g)"/>
+    <rect width="200" height="200" fill="none"/>
+    <circle cx="100" cy="100" r="96" fill="url(#glow)"/>
+    ${
+      ring
+        ? `<circle cx="100" cy="100" r="86" fill="none" stroke="url(#goldSoft)" stroke-width="1.2"/>
+           <circle cx="100" cy="100" r="80.5" fill="none" stroke="url(#goldSoft)" stroke-width="0.6"/>
+           <g fill="url(#gold)">
+             <circle cx="100" cy="14" r="2.2"/><circle cx="100" cy="186" r="2.2"/>
+             <circle cx="14" cy="100" r="2.2"/><circle cx="186" cy="100" r="2.2"/>
+           </g>`
+        : ""
+    }
+    <!-- Crescent: disc minus an offset disc (via mask), open to the top-right -->
+    <mask id="crescent">
+      <circle cx="94" cy="100" r="60" fill="white"/>
+      <circle cx="120" cy="88" r="52" fill="black"/>
+    </mask>
+    <rect width="200" height="200" fill="url(#gold)" mask="url(#crescent)"/>
+    <!-- Khatam star cradled in the crescent's bay -->
+    ${khatam(128, 96, 16, 'fill="url(#gold)"')}
   </svg>`;
 
-const page5 = (bg, content, w, h) =>
+const page = (bg, content, w, h) =>
   `<!doctype html><html><body style="margin:0;width:${w}px;height:${h}px;background:${bg};display:flex;align-items:center;justify-content:center;">${content}</body></html>`;
 
 const browser = await chromium.launch();
 const shots = [
-  // Icon: mark fills ~62% on ink. Stores mask their own corner radius.
-  { file: "icon-only.png", w: 1024, h: 1024, html: page5(INK, mark(640), 1024, 1024) },
+  { file: "icon-only.png", w: 1024, h: 1024, html: page(INK, mark(820), 1024, 1024) },
   {
-    file: "icon-foreground.png", // Android adaptive foreground: mark in safe zone
+    file: "icon-foreground.png", // Android adaptive: mark inside the safe zone
     w: 1024,
     h: 1024,
-    html: page5("transparent", mark(460), 1024, 1024),
+    html: page("transparent", mark(560, { ring: false }), 1024, 1024),
   },
-  { file: "icon-background.png", w: 1024, h: 1024, html: page5(INK, "", 1024, 1024) },
-  { file: "splash.png", w: 2732, h: 2732, html: page5(SAND, mark(560), 2732, 2732) },
-  { file: "splash-dark.png", w: 2732, h: 2732, html: page5(INK, mark(560), 2732, 2732) },
+  { file: "icon-background.png", w: 1024, h: 1024, html: page(INK, "", 1024, 1024) },
+  { file: "splash.png", w: 2732, h: 2732, html: page(SAND, mark(620, { ring: false }), 2732, 2732) },
+  { file: "splash-dark.png", w: 2732, h: 2732, html: page(INK, mark(620, { ring: false }), 2732, 2732) },
 ];
 
 for (const s of shots) {
-  const page = await browser.newPage({ viewport: { width: s.w, height: s.h } });
-  await page.setContent(s.html);
-  await page.screenshot({
+  const p = await browser.newPage({ viewport: { width: s.w, height: s.h } });
+  await p.setContent(s.html);
+  await p.screenshot({
     path: join(root, "assets", s.file),
     omitBackground: s.file === "icon-foreground.png",
   });
-  await page.close();
+  await p.close();
   console.log(`[assets] ${s.file}`);
 }
 await browser.close();
