@@ -100,67 +100,75 @@ function TodayPage() {
     <div className="min-h-screen bg-background text-foreground geometric-pattern pb-24">
       <DateHeader date={date} />
 
-      <main className="max-w-md mx-auto px-6 space-y-8">
-        {needsLocation && (
-          <Link
-            to="/settings"
-            className="flex items-center gap-3 p-4 rounded-xl bg-surface border border-gold/30"
-          >
-            <div className="size-9 rounded-full bg-gold/10 flex items-center justify-center">
-              <MapPin className="size-4 text-gold" />
-            </div>
-            <div className="flex-1">
-              <p className="text-sm font-medium text-ink">{t("location.title")}</p>
-              <p className="text-xs text-zinc-500">{t("location.subtitle")}</p>
-            </div>
-            <span className="text-xs text-gold font-medium">{t("location.set")}</span>
-          </Link>
-        )}
+      {/* Phones: one calm column. iPad/desktop (lg+): two balanced columns —
+          worship trackers on the left, the day's disciplines on the right —
+          so the wider canvas is used instead of a lone narrow strip. */}
+      <main className="max-w-md lg:max-w-4xl mx-auto px-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-10 space-y-8 lg:space-y-0">
+        <div className="space-y-8">
+          {needsLocation && (
+            <Link
+              to="/settings"
+              className="flex items-center gap-3 p-4 rounded-xl bg-surface border border-gold/30"
+            >
+              <div className="size-9 rounded-full bg-gold/10 flex items-center justify-center">
+                <MapPin className="size-4 text-gold" />
+              </div>
+              <div className="flex-1">
+                <p className="text-sm font-medium text-ink">{t("location.title")}</p>
+                <p className="text-xs text-zinc-500">{t("location.subtitle")}</p>
+              </div>
+              <span className="text-xs text-gold font-medium">{t("location.set")}</span>
+            </Link>
+          )}
 
-        <PrayerMatrix log={log} date={date} profile={profile} onChange={update} />
-        <QuranTracker log={log} profile={profile} onChange={update} />
-        <TasksList log={log} date={date} profile={profile} onChange={update} />
-        <HadithCard date={date} />
-        <StreakStrip />
+          <PrayerMatrix log={log} date={date} profile={profile} onChange={update} />
+          <QuranTracker log={log} profile={profile} onChange={update} />
+          <StreakStrip />
 
-        {!ramadan && untilRamadan <= 60 && (
-          <div className="p-5 rounded-xl bg-gold/10 border border-gold/20 flex items-center gap-4">
-            <div className="size-11 rounded-xl bg-gold/20 grid place-items-center font-serif italic font-bold text-gold text-xl">
-              R
+          {!ramadan && untilRamadan <= 60 && (
+            <div className="p-5 rounded-xl bg-gold/10 border border-gold/20 flex items-center gap-4">
+              <div className="size-11 rounded-xl bg-gold/20 grid place-items-center font-serif italic font-bold text-gold text-xl">
+                R
+              </div>
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wide text-gold">
+                  {t("ramadan.countdown")}
+                </p>
+                <p className="text-sm text-ink">
+                  {untilRamadan === 1
+                    ? t("ramadan.until_one")
+                    : t("ramadan.until", { n: untilRamadan })}
+                </p>
+              </div>
             </div>
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wide text-gold">
-                {t("ramadan.countdown")}
-              </p>
-              <p className="text-sm text-ink">
-                {untilRamadan === 1
-                  ? t("ramadan.until_one")
-                  : t("ramadan.until", { n: untilRamadan })}
-              </p>
-            </div>
-          </div>
-        )}
+          )}
+        </div>
 
-        {/* Unobtrusive feedback entry point at the end of the day's list. */}
-        <div className="flex items-center justify-center gap-6 py-3">
-          <button
-            onClick={() => setFeedbackOpen(true)}
-            className="flex items-center gap-1.5 text-[11px] text-zinc-400 hover:text-gold transition-colors"
-          >
-            <MessageSquarePlus className="size-3.5" />
-            {t("feedback.cta")}
-          </button>
-          {supportEnabled() && (
-            <a
-              href={DONATION_URL}
-              target="_blank"
-              rel="noopener noreferrer"
+        <div className="space-y-8">
+          <TasksList log={log} date={date} profile={profile} onChange={update} />
+          <HadithCard date={date} />
+
+          {/* Unobtrusive feedback entry point at the end of the day's list. */}
+          <div className="flex items-center justify-center gap-6 py-3">
+            <button
+              onClick={() => setFeedbackOpen(true)}
               className="flex items-center gap-1.5 text-[11px] text-zinc-400 hover:text-gold transition-colors"
             >
-              <Heart className="size-3.5" />
-              {t("support.cta")}
-            </a>
-          )}
+              <MessageSquarePlus className="size-3.5" />
+              {t("feedback.cta")}
+            </button>
+            {supportEnabled() && (
+              <a
+                href={DONATION_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1.5 text-[11px] text-zinc-400 hover:text-gold transition-colors"
+              >
+                <Heart className="size-3.5" />
+                {t("support.cta")}
+              </a>
+            )}
+          </div>
         </div>
       </main>
 
