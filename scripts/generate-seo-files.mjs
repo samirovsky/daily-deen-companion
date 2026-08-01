@@ -13,6 +13,7 @@ const site = /^https:\/\/[^/]+/.test(raw) ? raw.replace(/\/+$/, "") : FALLBACK;
 const disallowed = ["/admin", "/auth"];
 const routes = [
   "/",
+  "/privacy",
   "/tasbeeh",
   "/analytics",
   "/settings",

@@ -6,6 +6,7 @@
 // private, and the sign-in page has no standalone search value.
 export const PUBLIC_ROUTES: string[] = [
   "/",
+  "/privacy",
   "/tasbeeh",
   "/analytics",
   "/settings",

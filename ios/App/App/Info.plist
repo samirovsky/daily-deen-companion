@@ -68,5 +68,7 @@
 	<string>Daily Ihsan uses your location only to set your prayer-time calculation location. It never leaves your device settings.</string>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 </dict>
 </plist>
