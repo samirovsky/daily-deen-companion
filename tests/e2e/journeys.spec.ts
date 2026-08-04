@@ -127,7 +127,11 @@ test("the Quran reader renders scripture and play switches to pause", async ({ p
   const flowing = page.locator("main p.font-arabic");
   await expect(flowing).toHaveCount(1);
   const text = (await flowing.innerText()).replace(/\s+/g, " ");
-  for (let n = 1; n <= 7; n++) expect(text).toContain(`۝${n}`);
+  // Ayah numbers render inside circular marks as Arabic-Indic digits.
+  const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+  for (let n = 1; n <= 7; n++) {
+    expect(text).toContain(String(n).replace(/\d/g, (d) => AR_DIGITS[Number(d)]));
+  }
   expect(text).toContain("ٱلْحَمْدُ"); // real Uthmani scripture, not a placeholder
 
   const play = page.getByRole("button", { name: "Play recitation" });

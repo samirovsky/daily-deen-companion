@@ -34,6 +34,7 @@
   --color-ink: var(--sanctuary-ink);
   --color-sand: var(--sanctuary-sand);
   --color-gold: var(--sanctuary-gold);
+  --color-gold-deep: oklch(0.5 0.11 70); /* AA-contrast gold for small text on light surfaces */
   --color-gold-soft: var(--sanctuary-gold-soft);
   --color-parchment: var(--sanctuary-parchment);
 

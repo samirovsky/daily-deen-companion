@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { loadSurahText } from "@/lib/quran-text";
+import { splitBasmala } from "@/lib/basmala";
 import { surahByNumber } from "@/lib/quran-data";
 import { ayahAtProgress, ayahWeights } from "@/lib/quran-progress";
 import { loadProfile } from "@/lib/storage";
@@ -89,8 +90,12 @@ export function startReaderPlayback(surah: number) {
 // gapless file, so the position is derived from playback progress weighted by
 // ayah length — close enough to follow along, but an ESTIMATE, never an exact
 // ayah boundary.
-export function useEstimatedAyah(ayat: string[] | null, active: boolean): number {
-  const cumulative = useMemo(() => (ayat ? ayahWeights(ayat) : []), [ayat]);
+export function useEstimatedAyah(
+  ayat: string[] | null,
+  active: boolean,
+  leadText?: string | null,
+): number {
+  const cumulative = useMemo(() => (ayat ? ayahWeights(ayat, leadText) : []), [ayat, leadText]);
   const [ayah, setAyah] = useState(0);
 
   useEffect(() => {
@@ -111,57 +116,104 @@ export function useEstimatedAyah(ayat: string[] | null, active: boolean): number
   return ayah;
 }
 
-const AYAH_MARK = (n: number) => `۝${n}`;
+const ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+export const toArabicDigits = (n: number) =>
+  String(n).replace(/\d/g, (d) => ARABIC_DIGITS[Number(d)]);
+
+// End-of-ayah marker: the ayah NUMBER sits inside a circular ornament, in
+// Arabic-Indic digits — drawn as a bordered circle rather than relying on
+// U+06DD digit composition, which most system fonts don't support.
+function AyahMark({ n, theme, fontSize }: { n: number; theme: Palette; fontSize: number }) {
+  const size = Math.round(fontSize * 1.15);
+  return (
+    <span
+      aria-label={`آية ${toArabicDigits(n)}`}
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        width: size,
+        height: size,
+        borderRadius: "50%",
+        border: `1.5px solid ${theme.word}`,
+        color: theme.word,
+        fontSize: fontSize * 0.52,
+        lineHeight: 1,
+        margin: "0 0.35em",
+        verticalAlign: "middle",
+        opacity: 0.9,
+      }}
+    >
+      {toArabicDigits(n)}
+    </span>
+  );
+}
+
+type Palette = (typeof READER_THEMES)[ReaderPalette];
+
+// The basmala on its own centered line — visually distinct, never numbered.
+export function BasmalaLine({ text, theme, fontSize }: { text: string; theme: Palette; fontSize: number }) {
+  return (
+    <p
+      className="font-arabic text-center"
+      dir="rtl"
+      style={{ color: theme.word, fontSize: fontSize * 1.05, lineHeight: 2, marginBottom: "0.6em" }}
+    >
+      {text}
+    </p>
+  );
+}
 
 // Flowing scripture: ayat run on within the paragraph and wrap naturally,
-// each followed by its ayah marker — never one ayah per line.
+// each followed by its circled ayah number — never one ayah per line.
 function FlowingSurah({
   ayat,
+  basmala,
   currentAyah,
   theme,
   fontSize,
   currentRef,
 }: {
   ayat: string[];
+  basmala?: string | null;
   currentAyah: number;
-  theme: (typeof READER_THEMES)[ReaderPalette];
+  theme: Palette;
   fontSize: number;
   currentRef: React.RefObject<HTMLSpanElement | null>;
 }) {
   return (
-    <p
-      className="font-arabic rtl text-justify"
-      style={{ color: theme.text, fontSize, lineHeight: 2.2 }}
-      dir="rtl"
-    >
-      {ayat.map((text, i) => {
-        const n = i + 1;
-        const isCurrent = currentAyah === n;
-        const isPast = currentAyah > n;
-        return (
-          <span
-            key={n}
-            ref={isCurrent ? currentRef : undefined}
-            style={{
-              background: isCurrent ? theme.highlight : undefined,
-              color: isPast ? theme.dim : undefined,
-              borderRadius: 4,
-              transition: "background 0.5s ease, color 0.5s ease",
-              boxDecorationBreak: "clone",
-              WebkitBoxDecorationBreak: "clone",
-            }}
-          >
-            {text}
+    <>
+      {basmala && <BasmalaLine text={basmala} theme={theme} fontSize={fontSize} />}
+      <p
+        className="font-arabic rtl text-justify"
+        style={{ color: theme.text, fontSize, lineHeight: 2.2 }}
+        dir="rtl"
+      >
+        {ayat.map((text, i) => {
+          const n = i + 1;
+          const isCurrent = currentAyah === n;
+          const isPast = currentAyah > n;
+          return (
             <span
-              style={{ color: theme.word, opacity: 0.8, fontSize: fontSize * 0.72 }}
+              key={n}
+              data-ayah={n}
+              ref={isCurrent ? currentRef : undefined}
+              style={{
+                background: isCurrent ? theme.highlight : undefined,
+                color: isPast ? theme.dim : undefined,
+                borderRadius: 4,
+                transition: "background 0.5s ease, color 0.5s ease",
+                boxDecorationBreak: "clone",
+                WebkitBoxDecorationBreak: "clone",
+              }}
             >
-              {" "}
-              {AYAH_MARK(n)}{" "}
+              {text}
+              <AyahMark n={n} theme={theme} fontSize={fontSize} />
             </span>
-          </span>
-        );
-      })}
-    </p>
+          );
+        })}
+      </p>
+    </>
   );
 }
 
@@ -193,8 +245,13 @@ export function QuranReaderStrip({ surah }: { surah: number }) {
     };
   }, [surah]);
 
+  const split = useMemo(() => (ayat ? splitBasmala(surah, ayat) : null), [ayat, surah]);
   const active = playback.source === readerSourceId(surah) && playback.status !== "idle";
-  const currentAyah = useEstimatedAyah(ayat, active && playback.status === "playing");
+  const currentAyah = useEstimatedAyah(
+    split?.ayat ?? null,
+    active && playback.status === "playing",
+    split?.basmala,
+  );
 
   useEffect(() => {
     const el = currentRef.current;
@@ -220,9 +277,10 @@ export function QuranReaderStrip({ surah }: { surah: number }) {
           maxHeight: `calc(${settings.stripLines * 2.2}em + 1.5rem)`,
         }}
       >
-        {ayat ? (
+        {split ? (
           <FlowingSurah
-            ayat={ayat}
+            ayat={split.ayat}
+            basmala={split.basmala}
             currentAyah={currentAyah}
             theme={theme}
             fontSize={19}
@@ -246,6 +304,7 @@ export function QuranReaderStrip({ surah }: { surah: number }) {
         <Link
           to="/read/$surah"
           params={{ surah: String(surah) }}
+          search={{ ayah: undefined }}
           className="shrink-0 flex items-center gap-2 px-4 rounded-lg border border-gold/30 bg-gold/10 text-gold text-sm font-medium"
         >
           <BookOpen className="size-4" />

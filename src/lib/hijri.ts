@@ -32,7 +32,7 @@ export const HIJRI_MONTHS_AR = [
   "ذو الحجة",
 ];
 
-export function hijriMonthName(month: number, lang: "en" | "fr" | "ar" = "en"): string {
+export function hijriMonthName(month: number, lang: string = "en"): string {
   return lang === "ar" ? HIJRI_MONTHS_AR[month - 1] : HIJRI_MONTHS[month - 1];
 }
 

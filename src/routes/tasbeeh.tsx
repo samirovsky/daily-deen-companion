@@ -134,7 +134,7 @@ function TasbeehPage() {
               {t("tasbeeh.of", { n: current.target })}
             </p>
           </div>
-          <p className="text-[10px] uppercase tracking-widest text-white/40">
+          <p className="text-[10px] uppercase tracking-widest text-white/70">
             {t("tasbeeh.tap")}
           </p>
         </button>

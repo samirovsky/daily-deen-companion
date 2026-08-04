@@ -4,6 +4,9 @@ import { loadAllLogs } from "@/lib/storage";
 import { QURAN_TOTALS, type QuranUnit } from "@/lib/quran-data";
 import { dailyTarget, fractionOf, quranTotals } from "@/lib/quran-progress";
 import { useI18n } from "@/lib/i18n";
+import { loadReaderPosition, type ReaderPosition } from "@/lib/reader-progress";
+import { surahByNumber } from "@/lib/quran-data";
+import { Link } from "@tanstack/react-router";
 import { BookOpen } from "lucide-react";
 
 interface Props {
@@ -34,6 +37,12 @@ export function QuranTracker({ log, profile, onChange }: Props) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
+  // Resume-reading chip: last saved reader position (adopted after mount —
+  // localStorage is invisible to the server render).
+  const [resume, setResume] = useState<ReaderPosition | null>(null);
+  useEffect(() => setResume(loadReaderPosition()), [log]);
+  const resumeInfo = resume ? surahByNumber(resume.surah) : null;
+
   const totals = useMemo(() => {
     if (!mounted) return { monthUnits: 0, lifetimeUnits: 0, khatms: 0, currentUnits: 0, pct: 0 };
     const monthStart = new Date();
@@ -55,6 +64,20 @@ export function QuranTracker({ log, profile, onChange }: Props) {
 
   return (
     <section className="space-y-3">
+      {resumeInfo && resume && (
+        <Link
+          to="/read/$surah"
+          params={{ surah: String(resume.surah) }}
+          search={{ ayah: resume.ayah }}
+          className="flex items-center gap-2 px-3 py-2 rounded-lg bg-gold/10 border border-gold/25 text-xs text-gold"
+        >
+          <BookOpen className="size-3.5 shrink-0" aria-hidden />
+          <span className="flex-1 min-w-0 truncate">
+            {t("reader.continue", { name: resumeInfo.translit, ayah: resume.ayah })}
+          </span>
+          <span className="font-arabic" lang="ar">{resumeInfo.arabic}</span>
+        </Link>
+      )}
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-semibold text-ink tracking-tight">{t("quran.title")}</h2>
         <span className="text-xs text-zinc-500">
@@ -100,6 +123,7 @@ export function QuranTracker({ log, profile, onChange }: Props) {
               −
             </button>
             <input
+              aria-label={t("quran.todayCount", { u: unitLabel })}
               type="number"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
@@ -126,7 +150,7 @@ export function QuranTracker({ log, profile, onChange }: Props) {
         </div>
         <div className="mt-4 grid grid-cols-2 gap-3 text-center">
           <div className="p-2 rounded-lg bg-parchment">
-            <p className="text-[10px] uppercase tracking-wider text-zinc-500">
+            <p className="text-[10px] uppercase tracking-wider text-zinc-600">
               {t("quran.thisMonth")}
             </p>
             <p className="text-sm font-serif font-medium text-ink">
@@ -134,7 +158,7 @@ export function QuranTracker({ log, profile, onChange }: Props) {
             </p>
           </div>
           <div className="p-2 rounded-lg bg-parchment">
-            <p className="text-[10px] uppercase tracking-wider text-zinc-500">
+            <p className="text-[10px] uppercase tracking-wider text-zinc-600">
               {t("quran.lifetime")}
             </p>
             <p className="text-sm font-serif font-medium text-ink">

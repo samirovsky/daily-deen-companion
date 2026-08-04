@@ -8,8 +8,12 @@ import type { DailyLog } from "./storage";
 export function fractionOf(log: DailyLog): number {
   const q = log.quran;
   if (!q) return 0;
-  if (q.amount != null && q.unit) return q.amount / QURAN_TOTALS[q.unit];
-  return (q.pagesRead || 0) / QURAN_TOTALS.pages;
+  // Ayat read in the reader accumulate on top of manually logged progress —
+  // they are tracked separately (delta of furthest-ayah), never overlapping
+  // the manual stepper's amount.
+  const readerFrac = (q.readerAyat || 0) / QURAN_TOTALS.ayat;
+  if (q.amount != null && q.unit) return q.amount / QURAN_TOTALS[q.unit] + readerFrac;
+  return (q.pagesRead || 0) / QURAN_TOTALS.pages + readerFrac;
 }
 
 export interface QuranTotals {
@@ -52,10 +56,13 @@ export function dailyTarget(unit: QuranUnit, goalDays: number): number {
 // ayat take proportionally longer to recite. This tracks a reciter closely
 // enough to follow along, but it is an ESTIMATE and must never be presented
 // as an exact ayah boundary.
-export function ayahWeights(ayat: string[]): number[] {
+export function ayahWeights(ayat: string[], leadText?: string | null): number[] {
   const lengths = ayat.map((a) => Math.max(1, a.trim().length));
-  const total = lengths.reduce((s, n) => s + n, 0);
-  let acc = 0;
+  // A leading unnumbered segment (the basmala) recited before ayah 1 shifts
+  // every boundary later in the recording; weight it like ayah text.
+  const lead = leadText ? Math.max(1, leadText.trim().length) : 0;
+  const total = lead + lengths.reduce((s, n) => s + n, 0);
+  let acc = lead;
   // Cumulative fraction at the END of each ayah.
   return lengths.map((n) => (acc += n) / total);
 }

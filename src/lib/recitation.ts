@@ -92,6 +92,7 @@ let queue: string[] = [];
 let queueSurah: number | undefined;
 let queueFirstAyah: number | undefined;
 let queueIndex = 0;
+let queuePreludes = 0; // leading unnumbered tracks (the basmala) before ayah 1
 
 export function stopAudio() {
   queue = [];
@@ -137,16 +138,26 @@ function playQueue(source: string) {
     source,
     status: "playing",
     surah: queueSurah,
-    ayah: queueFirstAyah != null ? queueFirstAyah + queueIndex : undefined,
+    ayah:
+      queueFirstAyah != null
+        ? queueFirstAyah + Math.max(0, queueIndex - queuePreludes)
+        : undefined,
   });
 }
 
-function startQueue(source: string, urls: string[], surah?: number, firstAyah?: number) {
+function startQueue(
+  source: string,
+  urls: string[],
+  surah?: number,
+  firstAyah?: number,
+  preludes = 0,
+) {
   stopAudio();
   queue = urls;
   queueSurah = surah;
   queueFirstAyah = firstAyah;
   queueIndex = 0;
+  queuePreludes = preludes;
   playQueue(source);
 }
 
@@ -162,17 +173,30 @@ export function playAyahRange(
   const r = reciter(key);
   const last = ayahEnd ?? ayah;
   const urls: string[] = [];
+  // Recitation from the start of a surah opens with the basmala — everyayah
+  // hosts it as the unnumbered track SSS000.mp3. Al-Fatiha's basmala IS its
+  // ayah 1 and At-Tawbah has none, so neither takes a prelude.
+  const withBasmala = ayah === 1 && surah !== 1 && surah !== 9;
+  if (withBasmala) urls.push(`${r.ayahBase}/${pad3(surah)}000.mp3`);
   for (let a = ayah; a <= last; a++) {
     urls.push(`${r.ayahBase}/${pad3(surah)}${pad3(a)}.mp3`);
   }
-  startQueue(source ?? `ayahs:${surah}:${ayah}:${last}`, urls, surah, ayah);
+  startQueue(
+    source ?? `ayahs:${surah}:${ayah}:${last}`,
+    urls,
+    surah,
+    ayah,
+    withBasmala ? 1 : 0,
+  );
 }
 
 export function playSurah(key: ReciterKey, surah: number, source?: string) {
   startQueue(source ?? `surah:${surah}`, [`${reciter(key).surahBase}/${pad3(surah)}.mp3`], surah);
 }
 
-// Continuous recitation for the reader: ONE gapless whole-surah recording
+// Continuous recitation for the reader: ONE gapless whole-surah recording.
+// These mp3quran.net murattal recordings open with the basmala themselves
+// (except At-Tawbah), so no prelude track is needed here.
 // rather than a queue of per-ayah files, which interrupted the recitation at
 // every ayah boundary while the next file loaded.
 //
@@ -196,6 +220,7 @@ const MALE_VOICE_HINTS: Record<string, string[]> = {
   ar: ["Majed", "Tarik", "Hamza"],
   en: ["Daniel", "Aaron", "Alex", "Google UK English Male", "Microsoft David"],
   fr: ["Thomas", "Nicolas", "Paul", "Microsoft Paul"],
+  es: ["Jorge", "Diego", "Enrique", "Microsoft Pablo"],
 };
 
 function pickVoice(langCode: string): SpeechSynthesisVoice | null {

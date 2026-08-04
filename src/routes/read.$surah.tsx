@@ -1,9 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { loadSurahText } from "@/lib/quran-text";
+import { splitBasmala, SADAQALLAH } from "@/lib/basmala";
 import { surahByNumber } from "@/lib/quran-data";
 import { loadProfile } from "@/lib/storage";
 import { DEFAULT_RECITER, RECITERS } from "@/lib/recitation";
+import {
+  furthestToday,
+  recordReading,
+  saveReaderPosition,
+} from "@/lib/reader-progress";
 import { usePlayback } from "@/lib/use-playback";
 import { useI18n } from "@/lib/i18n";
 import { PlayButton } from "@/components/PlayButton";
@@ -38,11 +44,34 @@ export const Route = createFileRoute("/read/$surah")({
       ],
     };
   },
+  validateSearch: (s: Record<string, unknown>) => ({
+    ayah: s.ayah ? Number(s.ayah) : undefined,
+  }),
   component: ReadPage,
 });
 
+// The ayah whose text is nearest the viewport's vertical center — what the
+// user is currently reading. Powers resume position and reading credit.
+function centerAyah(): number {
+  const spans = document.querySelectorAll<HTMLSpanElement>("[data-ayah]");
+  const mid = window.innerHeight / 2;
+  let best = 0;
+  let bestDist = Infinity;
+  spans.forEach((el) => {
+    const r = el.getBoundingClientRect();
+    if (r.height === 0) return;
+    const d = Math.abs((r.top + r.bottom) / 2 - mid);
+    if (d < bestDist) {
+      bestDist = d;
+      best = Number(el.dataset.ayah);
+    }
+  });
+  return best;
+}
+
 function ReadPage() {
   const { surah: surahParam } = Route.useParams();
+  const { ayah: targetAyah } = Route.useSearch();
   const surahNum = Number(surahParam);
   const { t, lang } = useI18n();
   const playback = usePlayback();
@@ -58,6 +87,7 @@ function ReadPage() {
   const theme = READER_THEMES[palette];
   const info = surahByNumber(surahNum);
   const [ayat, setAyat] = useState<string[] | null>(null);
+  const [finished, setFinished] = useState(false);
   const currentRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
@@ -71,9 +101,67 @@ function ReadPage() {
     };
   }, [surahNum, info]);
 
+  const split = useMemo(
+    () => (ayat ? splitBasmala(surahNum, ayat) : null),
+    [ayat, surahNum],
+  );
+
   const active = playback.source === readerSourceId(surahNum) && playback.status !== "idle";
   const playing = active && playback.status === "playing";
-  const currentAyah = useEstimatedAyah(ayat, playing);
+  const currentAyah = useEstimatedAyah(split?.ayat ?? null, playing, split?.basmala);
+
+  // Jump to the requested ayah (resume link) once the text is rendered.
+  useEffect(() => {
+    if (!split || !targetAyah || targetAyah <= 1) return;
+    const el = document.querySelector(`[data-ayah="${targetAyah}"]`);
+    if (el) el.scrollIntoView({ block: "center" });
+  }, [split, targetAyah]);
+
+  // Reading progress: on scroll settle, the center ayah is what's being read.
+  // Persist resume position and credit the day's Quran progress (delta of
+  // furthest-ayah — see reader-progress.ts — so nothing double-counts).
+  useEffect(() => {
+    if (!split || !info) return;
+    setFinished(furthestToday(surahNum) >= info.ayat);
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const settle = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        const a = centerAyah();
+        if (a >= 1) {
+          saveReaderPosition(surahNum, a);
+          if (recordReading(surahNum, a, info.ayat)) setFinished(true);
+          else if (furthestToday(surahNum) >= info.ayat) setFinished(true);
+        }
+      }, 350);
+    };
+    window.addEventListener("scroll", settle, { passive: true });
+    settle();
+    return () => {
+      window.removeEventListener("scroll", settle);
+      if (timer) clearTimeout(timer);
+    };
+  }, [split, surahNum, info]);
+
+  // During playback the estimated ayah also advances progress and position.
+  useEffect(() => {
+    if (!playing || !currentAyah || !info) return;
+    saveReaderPosition(surahNum, currentAyah);
+    if (recordReading(surahNum, currentAyah, info.ayat)) setFinished(true);
+  }, [currentAyah, playing, surahNum, info]);
+
+  // When continuous playback runs to the end of the surah, the whole surah
+  // was recited — completion regardless of the estimate's rounding.
+  const wasActive = useRef(false);
+  useEffect(() => {
+    if (active) wasActive.current = true;
+    else if (wasActive.current && playback.status === "idle" && info) {
+      wasActive.current = false;
+      if (currentAyah >= info.ayat - 1 && currentAyah > 0) {
+        if (recordReading(surahNum, info.ayat, info.ayat)) setFinished(true);
+      }
+    }
+  }, [active, playback.status, currentAyah, surahNum, info]);
 
   // Keep the sounding ayah vertically centered while playing, so recited ayat
   // stay visible above and upcoming ones below. Manual scrolling is respected
@@ -107,31 +195,50 @@ function ReadPage() {
         className="sticky top-0 z-10 backdrop-blur-md px-5 py-3 flex items-center gap-3"
         style={{ background: `${theme.bg}e6` }}
       >
-        <Link to="/" aria-label={t("nav.today")} className="opacity-60 hover:opacity-100">
-          <ArrowLeft className="size-4 rtl:rotate-180" />
+        <Link to="/" aria-label={t("nav.today")} className="opacity-60 hover:opacity-100 p-2 -m-2">
+          <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden />
         </Link>
         <div className="flex-1 min-w-0">
-          <p className="font-arabic text-lg leading-tight">سورة {info.arabic}</p>
-          {lang !== "ar" && <p className="text-[11px] opacity-60">{info.translit}</p>}
+          <p className="font-arabic text-lg leading-tight" lang="ar">
+            سورة {info.arabic}
+          </p>
+          {lang !== "ar" && <p className="text-[11px] opacity-80">{info.translit}</p>}
         </div>
-        <span className="font-arabic text-sm opacity-70">{reciterInfo.arabic}</span>
+        <span className="font-arabic text-sm opacity-70" lang="ar">
+          {reciterInfo.arabic}
+        </span>
       </header>
 
-      <main className="max-w-2xl mx-auto px-6 pt-8" style={{ paddingBottom: "45vh" }}>
-        {/* No separate basmala header: the Uthmani text already opens every
-            surah (except At-Tawbah) with it as part of the first ayah. */}
-        {ayat ? (
-          <div style={{ paddingTop: "20vh" }}>
+      <main className="max-w-2xl mx-auto px-6 pt-8" style={{ paddingBottom: "45vh" }} lang="ar">
+        {split ? (
+          <div style={{ paddingTop: "12vh" }}>
             <FlowingSurah
-              ayat={ayat}
+              ayat={split.ayat}
+              basmala={split.basmala}
               currentAyah={currentAyah}
               theme={theme}
               fontSize={settings.fontSize}
               currentRef={currentRef}
             />
+            {finished && (
+              <p
+                className="font-arabic text-center"
+                dir="rtl"
+                role="status"
+                style={{
+                  color: theme.word,
+                  fontSize: settings.fontSize * 0.9,
+                  marginTop: "1.4em",
+                }}
+              >
+                {SADAQALLAH}
+              </p>
+            )}
           </div>
         ) : (
-          <p className="text-center opacity-50 py-20">…</p>
+          <p className="text-center opacity-50 py-20" role="status" aria-live="polite">
+            …
+          </p>
         )}
       </main>
 
@@ -151,7 +258,7 @@ function ReadPage() {
                 ? t("reader.ayahAbout", { a: currentAyah, b: info.ayat })
                 : t("guide.play")}
             </span>
-            <span className="text-[10px] uppercase tracking-widest opacity-60">
+            <span className="text-[10px] uppercase tracking-widest">
               {t("guide.stopHint")}
             </span>
           </PlayButton>

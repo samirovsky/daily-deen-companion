@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { dailyContent } from "@/lib/content";
+import { refAr } from "@/lib/refs-ar";
 import { useI18n } from "@/lib/i18n";
 import { loadProfile } from "@/lib/storage";
 import { DEFAULT_RECITER, playAyahRange } from "@/lib/recitation";
@@ -63,7 +64,12 @@ export function HadithCard({ date }: { date: Date }) {
         <p className="text-[10px] uppercase tracking-[0.2em] text-gold font-semibold">
           {t(`hadith.${content.kind}`)}
         </p>
-        <p className="font-arabic text-2xl leading-loose text-right text-ink rtl">
+        {content.narratorAr && (
+          <p className="font-arabic text-sm leading-relaxed text-right text-zinc-500 rtl" lang="ar" dir="rtl">
+            {content.narratorAr}
+          </p>
+        )}
+        <p className="font-arabic text-2xl leading-loose text-right text-ink rtl" lang="ar" dir="rtl">
           {content.arabic}
         </p>
         {translation && (
@@ -75,9 +81,16 @@ export function HadithCard({ date }: { date: Date }) {
           </>
         )}
         <div className="flex items-center justify-between pt-2">
-          <p className="text-[10px] font-semibold text-zinc-400 uppercase tracking-widest">
-            {content.reference}
-          </p>
+          <div>
+            <p className="font-arabic text-xs text-zinc-500" lang="ar" dir="rtl">
+              {refAr(content.reference)}
+            </p>
+            {lang !== "ar" && (
+              <p className="text-[10px] font-semibold text-zinc-600 uppercase tracking-widest">
+                {content.reference}
+              </p>
+            )}
+          </div>
           <div className="flex gap-1">
             {content.quran && (
               <PlayButton

@@ -74,7 +74,7 @@ export function CharityDirectory() {
           >
             <span className="flex-1 min-w-0">
               <span className="block text-sm font-medium text-ink truncate">{c.name}</span>
-              <span className="block text-[11px] text-zinc-500">{c.desc[lang]}</span>
+              <span className="block text-[11px] text-zinc-500">{c.desc[lang as keyof typeof c.desc] ?? c.desc.en}</span>
             </span>
             <ExternalLink className="size-3.5 text-zinc-400 shrink-0" />
           </a>

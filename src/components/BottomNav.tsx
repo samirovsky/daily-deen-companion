@@ -27,12 +27,12 @@ export function BottomNav() {
                 className={`size-9 rounded-full flex items-center justify-center transition-colors ${
                   active
                     ? "bg-ink text-sand"
-                    : "text-zinc-400 hover:text-ink"
+                    : "text-zinc-600 hover:text-ink"
                 }`}
               >
                 <Icon className="size-4" strokeWidth={2} />
               </div>
-              <span className={active ? "text-ink" : "text-zinc-400"}>{t(key)}</span>
+              <span className={active ? "text-ink" : "text-zinc-600"}>{t(key)}</span>
             </Link>
           );
         })}

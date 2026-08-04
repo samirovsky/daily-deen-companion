@@ -2,25 +2,28 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { LANGS, localeFor, translate, type Lang } from "@/lib/i18n";
 
-// The dictionaries are module-private, so parity is checked against the
-// source of truth: a missing translation fails the build.
-const SOURCE = readFileSync(new URL("../../src/lib/i18n.tsx", import.meta.url), "utf8");
-
+// The dictionaries live one file per language in src/lib/locales; parity is
+// checked against those files: a missing translation fails the build.
 function dictKeys(name: string): Set<string> {
-  const start = SOURCE.indexOf(`const ${name}: Record<string, string> = {`);
+  const src = readFileSync(
+    new URL(`../../src/lib/locales/${name}.ts`, import.meta.url),
+    "utf8",
+  );
+  const start = src.indexOf(`const ${name}: Record<string, string> = {`);
   expect(start, `dictionary ${name} not found`).toBeGreaterThan(-1);
-  const end = SOURCE.indexOf("\n};", start);
-  const body = SOURCE.slice(start, end);
+  const end = src.indexOf("\n};", start);
+  const body = src.slice(start, end);
   return new Set([...body.matchAll(/^\s*"?([\w.]+)"?:/gm)].map((m) => m[1]));
 }
 
 const en = dictKeys("en");
 const fr = dictKeys("fr");
 const ar = dictKeys("ar");
+const es = dictKeys("es");
 
 describe("i18n dictionaries", () => {
-  it("exposes exactly the three supported languages", () => {
-    expect(LANGS.map((l) => l.key)).toEqual(["en", "fr", "ar"]);
+  it("exposes exactly the four supported languages", () => {
+    expect(LANGS.map((l) => l.key)).toEqual(["en", "fr", "ar", "es"]);
   });
 
   it("has a non-trivial number of keys", () => {
@@ -35,16 +38,21 @@ describe("i18n dictionaries", () => {
     expect([...en].filter((k) => !ar.has(k))).toEqual([]);
   });
 
+  it("Spanish has every English key", () => {
+    expect([...en].filter((k) => !es.has(k))).toEqual([]);
+  });
+
   it("has no keys the English dictionary lacks", () => {
     expect([...fr].filter((k) => !en.has(k))).toEqual([]);
     expect([...ar].filter((k) => !en.has(k))).toEqual([]);
+    expect([...es].filter((k) => !en.has(k))).toEqual([]);
   });
 });
 
 describe("translate", () => {
   it("returns a different string per language for the same key", () => {
-    const values = (["en", "fr", "ar"] as Lang[]).map((l) => translate(l, "nav.settings"));
-    expect(new Set(values).size).toBe(3);
+    const values = (["en", "fr", "ar", "es"] as Lang[]).map((l) => translate(l, "nav.settings"));
+    expect(new Set(values).size).toBe(4);
   });
 
   it("interpolates named parameters", () => {

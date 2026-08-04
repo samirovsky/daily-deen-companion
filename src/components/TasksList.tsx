@@ -81,6 +81,9 @@ export function TasksList({ log, date, profile, onChange }: Props) {
               <div className="flex items-center gap-3 p-3 pr-4">
                 <button
                   onClick={() => toggle(task.id)}
+                  role="checkbox"
+                  aria-checked={done}
+                  aria-label={task.label}
                   className={`size-6 rounded-md flex items-center justify-center transition-colors shrink-0 ${
                     done
                       ? "bg-ink border-ink text-sand"

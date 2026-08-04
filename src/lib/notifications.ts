@@ -3,6 +3,7 @@
 import { getPrayerTimes, formatTime, type CalcMethodKey } from "./prayer-times";
 import type { Profile } from "./storage";
 import { translate, type Lang } from "./i18n";
+import { isLang } from "./locales/registry";
 
 const scheduled: number[] = [];
 
@@ -40,7 +41,7 @@ export function scheduleAll(profile: Profile) {
   if (!profile.notificationsEnabled || !canNotify()) return;
 
   const now = new Date();
-  const lang: Lang = profile.language ?? "en";
+  const lang: Lang = isLang(profile.language) ? profile.language : "en";
   const t = (key: string, params?: Record<string, string | number>) =>
     translate(lang, key, params);
 

@@ -1,5 +1,6 @@
 import { guidanceFor, type QuranRef } from "@/lib/guidance";
 import { useI18n } from "@/lib/i18n";
+import { refAr } from "@/lib/refs-ar";
 import { loadProfile } from "@/lib/storage";
 import { DEFAULT_RECITER, playAyahRange, playUrl, speak } from "@/lib/recitation";
 import { QuranReaderStrip } from "@/components/QuranReader";
@@ -103,9 +104,14 @@ export function GuidancePanel({ guidanceKey }: { guidanceKey: string }) {
                   "{lang === "fr" ? ev.fr : ev.en}"
                 </p>
               )}
-              <p className="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">
-                {ev.ref}
+              <p className="font-arabic text-[11px] text-zinc-500" lang="ar" dir="rtl">
+                {refAr(ev.ref)}
               </p>
+              {lang !== "ar" && (
+                <p className="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">
+                  {ev.ref}
+                </p>
+              )}
             </div>
           ))}
         </div>
@@ -145,9 +151,16 @@ export function GuidancePanel({ guidanceKey }: { guidanceKey: string }) {
                 </>
               )}
               {item.ref && (
-                <p className="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">
-                  {item.ref}
-                </p>
+                <>
+                  <p className="font-arabic text-[11px] text-zinc-500" lang="ar" dir="rtl">
+                    {refAr(item.ref)}
+                  </p>
+                  {lang !== "ar" && (
+                    <p className="text-[10px] uppercase tracking-wider text-zinc-400 font-semibold">
+                      {item.ref}
+                    </p>
+                  )}
+                </>
               )}
             </div>
           ))}

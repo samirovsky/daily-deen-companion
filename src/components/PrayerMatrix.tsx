@@ -72,7 +72,7 @@ export function PrayerMatrix({ log, date, profile, onChange }: Props) {
         <div className="p-4 rounded-xl bg-ink text-sand ring-1 ring-black/5">
           <div className="flex justify-between items-center">
             <div>
-              <span className="text-[10px] uppercase tracking-widest opacity-60 block mb-0.5">
+              <span className="text-[10px] uppercase tracking-widest opacity-90 block mb-0.5">
                 {t("prayer.upcoming")}
               </span>
               <span className="text-lg font-serif font-medium">

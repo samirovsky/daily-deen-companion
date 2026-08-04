@@ -7,6 +7,10 @@ export interface DailyContent {
   translation: string;
   translation_fr: string;
   reference: string;
+  // Arabic narrator chain for hadith ("عن فلانٍ رضي الله عنه قال: قال رسول
+  // الله ﷺ"), shown above the text; the Arabic source line is derived from
+  // `reference` mechanically (see refs-ar.ts).
+  narratorAr?: string;
   kind: "hadith" | "verse" | "dua";
   // Set for Quranic content — enables official recitation playback.
   quran?: { surah: number; ayah: number };
@@ -18,6 +22,7 @@ const LIBRARY: DailyContent[] = [
     translation: "Actions are but by intentions, and every man shall have only that which he intended.",
     translation_fr: "Les actes ne valent que par les intentions, et chacun n'a que ce qu'il a eu l'intention de faire.",
     reference: "Sahih al-Bukhari 1",
+    narratorAr: "عَنْ عُمَرَ بْنِ الْخَطَّابِ رَضِيَ اللَّهُ عَنْهُ قَالَ: قَالَ رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ:",
     kind: "hadith",
   },
   {
@@ -41,6 +46,7 @@ const LIBRARY: DailyContent[] = [
     translation: "Whoever travels a path in search of knowledge, Allah will make easy for him a path to Paradise.",
     translation_fr: "Quiconque emprunte un chemin à la recherche du savoir, Allah lui facilite un chemin vers le Paradis.",
     reference: "Sahih Muslim 2699",
+    narratorAr: "عَنْ أَبِي هُرَيْرَةَ رَضِيَ اللَّهُ عَنْهُ قَالَ: قَالَ رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ:",
     kind: "hadith",
   },
   {
@@ -64,6 +70,7 @@ const LIBRARY: DailyContent[] = [
     translation: "A good word is charity.",
     translation_fr: "Une bonne parole est une aumône.",
     reference: "Sahih al-Bukhari 2989",
+    narratorAr: "عَنْ أَبِي هُرَيْرَةَ رَضِيَ اللَّهُ عَنْهُ قَالَ: قَالَ رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ:",
     kind: "hadith",
   },
   {
@@ -71,6 +78,7 @@ const LIBRARY: DailyContent[] = [
     translation: "None of you truly believes until he loves for his brother what he loves for himself.",
     translation_fr: "Aucun de vous ne croit vraiment tant qu'il n'aime pas pour son frère ce qu'il aime pour lui-même.",
     reference: "Sahih al-Bukhari 13",
+    narratorAr: "عَنْ أَنَسِ بْنِ مَالِكٍ رَضِيَ اللَّهُ عَنْهُ عَنِ النَّبِيِّ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ قَالَ:",
     kind: "hadith",
   },
   {
@@ -86,6 +94,7 @@ const LIBRARY: DailyContent[] = [
     translation: "Glory be to Allah and praise Him, glory be to Allah the Magnificent.",
     translation_fr: "Gloire à Allah et louange à Lui, gloire à Allah l'Immense.",
     reference: "Sahih al-Bukhari 6682",
+    narratorAr: "عَنْ أَبِي هُرَيْرَةَ رَضِيَ اللَّهُ عَنْهُ قَالَ: قَالَ رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ:",
     kind: "dua",
   },
   {
@@ -93,6 +102,7 @@ const LIBRARY: DailyContent[] = [
     translation: "The best of you are those who learn the Quran and teach it.",
     translation_fr: "Le meilleur d'entre vous est celui qui apprend le Coran et l'enseigne.",
     reference: "Sahih al-Bukhari 5027",
+    narratorAr: "عَنْ عُثْمَانَ بْنِ عَفَّانَ رَضِيَ اللَّهُ عَنْهُ عَنِ النَّبِيِّ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ قَالَ:",
     kind: "hadith",
   },
   {
@@ -100,6 +110,7 @@ const LIBRARY: DailyContent[] = [
     translation: "Purity is half of faith.",
     translation_fr: "La pureté est la moitié de la foi.",
     reference: "Sahih Muslim 223",
+    narratorAr: "عَنْ أَبِي مَالِكٍ الْأَشْعَرِيِّ رَضِيَ اللَّهُ عَنْهُ قَالَ: قَالَ رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ:",
     kind: "hadith",
   },
   {
@@ -107,6 +118,7 @@ const LIBRARY: DailyContent[] = [
     translation: "Whoever does not thank people, does not thank Allah.",
     translation_fr: "Celui qui ne remercie pas les gens ne remercie pas Allah.",
     reference: "Sunan Abi Dawud 4811",
+    narratorAr: "عَنْ أَبِي هُرَيْرَةَ رَضِيَ اللَّهُ عَنْهُ عَنِ النَّبِيِّ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ قَالَ:",
     kind: "hadith",
   },
   {
@@ -122,6 +134,7 @@ const LIBRARY: DailyContent[] = [
     translation: "The most beloved of deeds to Allah are those done consistently, even if small.",
     translation_fr: "Les œuvres les plus aimées d'Allah sont les plus constantes, même si elles sont minimes.",
     reference: "Sahih al-Bukhari 6464",
+    narratorAr: "عَنْ عَائِشَةَ رَضِيَ اللَّهُ عَنْهَا أَنَّ النَّبِيَّ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ قَالَ:",
     kind: "hadith",
   },
 ];

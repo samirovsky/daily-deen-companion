@@ -117,7 +117,7 @@ function TodayPage() {
                 <p className="text-sm font-medium text-ink">{t("location.title")}</p>
                 <p className="text-xs text-zinc-500">{t("location.subtitle")}</p>
               </div>
-              <span className="text-xs text-gold font-medium">{t("location.set")}</span>
+              <span className="text-xs text-gold-deep font-semibold">{t("location.set")}</span>
             </Link>
           )}
 

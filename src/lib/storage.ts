@@ -28,6 +28,8 @@ export interface DailyLog {
     pagesRead: number; // legacy unit (mushaf pages) — kept for historical logs
     amount?: number; // reading logged in `unit`
     unit?: "juz" | "ayat" | "surah";
+    readerAyat?: number; // ayat credited today by actual reading in the reader
+    readerFurthest?: Record<string, number>; // surah -> furthest ayah read today
   };
   reflection?: string;
   fasted?: boolean;
@@ -145,7 +147,9 @@ export interface Profile {
   notificationsEnabled: boolean;
   quranGoalDays: number;
   displayName?: string;
-  language?: "en" | "fr" | "ar";
+  // Any key from the locale registry (src/lib/locales/registry.ts); kept as
+  // string here so old profiles with a removed language stay loadable.
+  language?: string;
   quranUnit?: "juz" | "ayat" | "surah";
   readerSettings?: {
     theme: "auto" | "parchment" | "night" | "sepia"; // auto = follow the app day/night mode
