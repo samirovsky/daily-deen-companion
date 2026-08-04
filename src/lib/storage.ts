@@ -238,15 +238,20 @@ export function completionPct(log: DailyLog): number {
     (k) => p[k].farz,
   ).length;
   const rawatibCount = RAWATIB_PRAYERS.filter((k) => p[k].sunnah).length;
-  const extrasCount =
+  // Any three voluntary extras complete the day: duha, witr, tahajjud, or
+  // nafilah rak'at can substitute for one another. Requiring all four made
+  // 100% unreachable from the salah card alone (95% ceiling bug).
+  const extrasCount = Math.min(
+    3,
     (p.duha ? 1 : 0) +
-    (p.witr ? 1 : 0) +
-    (p.tahajjud ? 1 : 0) +
-    ((log.nafilahRakat ?? 0) >= 2 ? 1 : 0);
+      (p.witr ? 1 : 0) +
+      (p.tahajjud ? 1 : 0) +
+      ((log.nafilahRakat ?? 0) >= 2 ? 1 : 0),
+  );
 
   const pct =
     (fardCount / 5) * PCT_FARD +
     (rawatibCount / RAWATIB_PRAYERS.length) * PCT_RAWATIB +
-    (extrasCount / 4) * PCT_EXTRAS;
+    (extrasCount / 3) * PCT_EXTRAS;
   return Math.min(100, Math.round(pct));
 }

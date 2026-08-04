@@ -1,6 +1,6 @@
-// Renders the Daily Ihsan app icon and splash screens from the app's own
-// branding: deep ink ground, gold crescent cradling an eight-pointed star
-// (khatam) inside a fine geometric ring. @capacitor/assets fans the sources
+// Renders the Daily Ihsan app icon and splash screens: a gold calligraphic
+// crescent whose lower tip flows into a knotted loop, on a deep teal ground —
+// warm cream surround on the light splash. @capacitor/assets fans the sources
 // out to every iOS/Android size.
 import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
@@ -10,73 +10,60 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 mkdirSync(join(root, "assets"), { recursive: true });
 
-const INK = "#12100d";
-const SAND = "#f5efe2";
+const TEAL_HI = "#2a7263";
+const TEAL_LO = "#153f37";
+const CREAM = "#f7f2e3";
 
-// Eight-pointed star (khatam / rub el hizb): two overlapped squares.
-const khatam = (cx, cy, r, extra) =>
-  `<g transform="translate(${cx},${cy})" ${extra ?? ""}>
-     <rect x="${-r}" y="${-r}" width="${2 * r}" height="${2 * r}" rx="${r * 0.14}"/>
-     <rect x="${-r}" y="${-r}" width="${2 * r}" height="${2 * r}" rx="${r * 0.14}" transform="rotate(45)"/>
-   </g>`;
-
-// The mark: crescent open to the top-right, khatam star nested in its bay,
-// ringed by a whisper-thin double circle with dot accents at the compass
-// points — quiet, geometric, unmistakably Islamic without ornament overload.
-const mark = (size, { ring = true } = {}) => `
+// The mark: crescent open to the top-right; its lower tip extends into a
+// calligraphic tail that sweeps under the bay and closes in a loop — one
+// continuous gesture, like a signature.
+const mark = (size) => `
   <svg width="${size}" height="${size}" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
     <defs>
-      <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#e8c766"/>
-        <stop offset="45%" stop-color="#c9a227"/>
-        <stop offset="100%" stop-color="#8f6f14"/>
+      <linearGradient id="gold" x1="12%" y1="8%" x2="88%" y2="92%">
+        <stop offset="0%" stop-color="#eed695"/>
+        <stop offset="50%" stop-color="#cfa53a"/>
+        <stop offset="100%" stop-color="#9a7a1e"/>
       </linearGradient>
-      <linearGradient id="goldSoft" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#e8c766" stop-opacity="0.55"/>
-        <stop offset="100%" stop-color="#8f6f14" stop-opacity="0.55"/>
-      </linearGradient>
-      <radialGradient id="glow" cx="50%" cy="42%" r="60%">
-        <stop offset="0%" stop-color="#c9a227" stop-opacity="0.16"/>
-        <stop offset="100%" stop-color="#c9a227" stop-opacity="0"/>
-      </radialGradient>
     </defs>
-    <rect width="200" height="200" fill="none"/>
-    <circle cx="100" cy="100" r="96" fill="url(#glow)"/>
-    ${
-      ring
-        ? `<circle cx="100" cy="100" r="86" fill="none" stroke="url(#goldSoft)" stroke-width="1.2"/>
-           <circle cx="100" cy="100" r="80.5" fill="none" stroke="url(#goldSoft)" stroke-width="0.6"/>
-           <g fill="url(#gold)">
-             <circle cx="100" cy="14" r="2.2"/><circle cx="100" cy="186" r="2.2"/>
-             <circle cx="14" cy="100" r="2.2"/><circle cx="186" cy="100" r="2.2"/>
-           </g>`
-        : ""
-    }
-    <!-- Crescent: disc minus an offset disc (via mask), open to the top-right -->
     <mask id="crescent">
-      <circle cx="94" cy="100" r="60" fill="white"/>
-      <circle cx="120" cy="88" r="52" fill="black"/>
+      <circle cx="92" cy="82" r="50" fill="white"/>
+      <circle cx="114" cy="72" r="44" fill="black"/>
     </mask>
     <rect width="200" height="200" fill="url(#gold)" mask="url(#crescent)"/>
-    <!-- Khatam star cradled in the crescent's bay -->
-    ${khatam(128, 96, 16, 'fill="url(#gold)"')}
+    <!-- Tail: from the crescent's lower tip, sweep down-right and loop -->
+    <path d="M 62 112
+             C 72 134, 98 150, 122 148
+             C 146 145, 156 129, 147 119
+             C 138 110, 121 115, 121 130
+             C 121 146, 140 155, 160 147"
+          fill="none" stroke="url(#gold)" stroke-width="9.5" stroke-linecap="round"/>
   </svg>`;
 
+const tealGround = `background:linear-gradient(135deg,${TEAL_HI},${TEAL_LO})`;
+// Light splash mirrors the brand card: teal tile on warm cream.
+const tile = (inner, tileSize) =>
+  `<div style="width:${tileSize}px;height:${tileSize}px;${tealGround};border-radius:${Math.round(
+    tileSize * 0.22,
+  )}px;display:flex;align-items:center;justify-content:center;box-shadow:0 ${tileSize * 0.04}px ${
+    tileSize * 0.12
+  }px rgba(21,63,55,0.28);">${inner}</div>`;
+
 const page = (bg, content, w, h) =>
-  `<!doctype html><html><body style="margin:0;width:${w}px;height:${h}px;background:${bg};display:flex;align-items:center;justify-content:center;">${content}</body></html>`;
+  `<!doctype html><html><body style="margin:0;width:${w}px;height:${h}px;${bg};display:flex;align-items:center;justify-content:center;">${content}</body></html>`;
 
 const browser = await chromium.launch();
 const shots = [
-  { file: "icon-only.png", w: 1024, h: 1024, html: page(INK, mark(820), 1024, 1024) },
+  { file: "icon-only.png", w: 1024, h: 1024, html: page(tealGround, mark(900), 1024, 1024) },
   {
     file: "icon-foreground.png", // Android adaptive: mark inside the safe zone
     w: 1024,
     h: 1024,
-    html: page("transparent", mark(560, { ring: false }), 1024, 1024),
+    html: page("background:transparent", mark(600), 1024, 1024),
   },
-  { file: "icon-background.png", w: 1024, h: 1024, html: page(INK, "", 1024, 1024) },
-  { file: "splash.png", w: 2732, h: 2732, html: page(SAND, mark(620, { ring: false }), 2732, 2732) },
-  { file: "splash-dark.png", w: 2732, h: 2732, html: page(INK, mark(620, { ring: false }), 2732, 2732) },
+  { file: "icon-background.png", w: 1024, h: 1024, html: page(tealGround, "", 1024, 1024) },
+  { file: "splash.png", w: 2732, h: 2732, html: page(`background:${CREAM}`, tile(mark(560), 760), 2732, 2732) },
+  { file: "splash-dark.png", w: 2732, h: 2732, html: page(tealGround, mark(620), 2732, 2732) },
 ];
 
 for (const s of shots) {

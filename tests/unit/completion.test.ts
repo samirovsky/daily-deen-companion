@@ -28,16 +28,25 @@ describe("completionPct weight ladder", () => {
     expect(completionPct(l)).toBe(80);
   });
 
-  it("reaches 100 only with fard, rawatib and every extra including nafilah", () => {
+  it("reaches 100 with fard, rawatib, and any three voluntary extras", () => {
+    // The salah card alone can complete the day: duha + witr + tahajjud
+    // suffice, and nafilah rak'at can substitute for any one of them.
     const l = log((x) => {
       FARD.forEach((k) => (x.prayers[k].farz = true));
       RAWATIB.forEach((k) => (x.prayers[k].sunnah = true));
       x.prayers.duha = true;
       x.prayers.witr = true;
       x.prayers.tahajjud = true;
-      x.nafilahRakat = 2;
     });
     expect(completionPct(l)).toBe(100);
+    const viaNafilah = log((x) => {
+      FARD.forEach((k) => (x.prayers[k].farz = true));
+      RAWATIB.forEach((k) => (x.prayers[k].sunnah = true));
+      x.prayers.duha = true;
+      x.prayers.witr = true;
+      x.nafilahRakat = 2;
+    });
+    expect(completionPct(viaNafilah)).toBe(100);
   });
 
   it("counts each fard proportionally", () => {
@@ -52,7 +61,7 @@ describe("completionPct weight ladder", () => {
     const one = log((x) => (x.nafilahRakat = 1));
     const pair = log((x) => (x.nafilahRakat = 2));
     expect(completionPct(one)).toBe(0);
-    expect(completionPct(pair)).toBe(5); // 1/4 of 20
+    expect(completionPct(pair)).toBe(7); // 1/3 of 20
   });
 
   it("asr has no rawatib and cannot contribute a sunnah share", () => {

@@ -152,7 +152,7 @@ export function PrayerMatrix({ log, date, profile, onChange }: Props) {
                   <button
                     onClick={() => toggle(k as (typeof PRAYERS)[number], "sunnah")}
                     title={t("prayer.rawatibHint")}
-                    className={`h-6 rounded-full text-[10px] font-semibold transition-colors ${
+                    className={`h-6 rounded-full px-2 text-[10px] font-semibold whitespace-nowrap leading-6 transition-colors ${
                       st.sunnah
                         ? "bg-gold/20 text-gold border border-gold/30"
                         : "border border-dashed border-surface text-zinc-400 hover:text-gold"
