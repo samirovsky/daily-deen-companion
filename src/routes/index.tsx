@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { DateHeader } from "@/components/DateHeader";
+import { loadReaderPosition } from "@/lib/reader-progress";
 import { PrayerMatrix } from "@/components/PrayerMatrix";
 import { QuranTracker } from "@/components/QuranTracker";
 import { TasksList } from "@/components/TasksList";
@@ -27,6 +28,8 @@ import { Link } from "@tanstack/react-router";
 import { Heart, MapPin, MessageSquarePlus } from "lucide-react";
 
 export const Route = createFileRoute("/")({
+  validateSearch: (s: Record<string, unknown>): { sc?: string } =>
+    typeof s.sc === "string" ? { sc: s.sc } : {},
   head: () => ({
     meta: [
       { title: "Today — Daily Ihsan" },
@@ -46,6 +49,19 @@ export const Route = createFileRoute("/")({
 });
 
 function TodayPage() {
+  // Home-screen quick action "Continue Quran": jump to the saved position.
+  const { sc } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  useEffect(() => {
+    if (sc !== "quran") return;
+    const pos = loadReaderPosition();
+    void navigate({
+      to: "/read/$surah",
+      params: { surah: String(pos?.surah ?? 1) },
+      search: { ayah: pos?.ayah },
+      replace: true,
+    });
+  }, [sc, navigate]);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const { t } = useI18n();
   const [date] = useState(() => new Date());
@@ -103,7 +119,7 @@ function TodayPage() {
       {/* Phones: one calm column. iPad/desktop (lg+): two balanced columns —
           worship trackers on the left, the day's disciplines on the right —
           so the wider canvas is used instead of a lone narrow strip. */}
-      <main className="max-w-md lg:max-w-4xl mx-auto px-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-10 space-y-8 lg:space-y-0">
+      <main id="main" className="max-w-md lg:max-w-4xl mx-auto px-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-10 space-y-8 lg:space-y-0">
         <div className="space-y-8">
           {needsLocation && (
             <Link

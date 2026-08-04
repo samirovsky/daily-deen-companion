@@ -4,4 +4,7 @@
     <string name="title_activity_main">Daily Ihsan</string>
     <string name="package_name">app.sakina.companion</string>
     <string name="custom_url_scheme">app.sakina.companion</string>
+    <string name="shortcut_tasbeeh">Tasbeeh</string>
+    <string name="shortcut_quran">Continue Quran</string>
+    <string name="shortcut_prayers">Mark Prayers</string>
 </resources>

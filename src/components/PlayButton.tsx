@@ -66,6 +66,7 @@ export function PlayButton({ sourceId, onStart, variant = "icon", idleIcon = "sp
         onPointerUp={release}
         onPointerLeave={release}
         aria-label={label}
+        aria-pressed={playing}
         title={playing ? t("guide.stopHint") : label}
         className={className ?? "w-full flex items-center gap-3 p-3 rounded-lg bg-ink text-sand"}
       >
@@ -84,6 +85,7 @@ export function PlayButton({ sourceId, onStart, variant = "icon", idleIcon = "sp
       onPointerUp={release}
       onPointerLeave={release}
       aria-label={label}
+      aria-pressed={playing}
       title={playing ? t("guide.stopHint") : label}
       className={
         className ??

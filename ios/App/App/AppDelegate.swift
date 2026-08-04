@@ -7,8 +7,34 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Override point for customization after application launch.
+        // Cold launch from a home-screen quick action: apply once the
+        // webview exists. Returning false suppresses the extra
+        // performActionFor callback for this same item.
+        if let item = launchOptions?[.shortcutItem] as? UIApplicationShortcutItem {
+            handleShortcut(item, delay: 1.2)
+        }
         return true
+    }
+
+    func application(_ application: UIApplication, performActionFor shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) {
+        handleShortcut(shortcutItem, delay: 0.3)
+        completionHandler(true)
+    }
+
+    // Quick actions carry their target route in the item type ("route:/tasbeeh").
+    // The webview simply loads that path on the local Capacitor origin.
+    private func handleShortcut(_ item: UIApplicationShortcutItem, delay: TimeInterval) {
+        guard item.type.hasPrefix("route:") else { return }
+        let route = String(item.type.dropFirst("route:".count))
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+            guard
+                let vc = self?.window?.rootViewController as? CAPBridgeViewController,
+                let webView = vc.webView,
+                let current = webView.url,
+                let target = URL(string: route, relativeTo: current)
+            else { return }
+            webView.load(URLRequest(url: target))
+        }
     }
 
     func applicationWillResignActive(_ application: UIApplication) {

@@ -19,7 +19,7 @@ export const Route = createFileRoute("/privacy")({
 function PrivacyPage() {
   return (
     <div className="min-h-screen bg-background geometric-pattern">
-      <main className="max-w-2xl mx-auto px-6 py-14 space-y-8">
+      <main id="main" className="max-w-2xl mx-auto px-6 py-14 space-y-8">
         <header className="space-y-2">
           <Link to="/" className="flex items-center gap-2">
             <Moon className="size-5 text-gold" />

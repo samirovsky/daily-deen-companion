@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Static app shortcuts (long-press launcher icon). Each carries its target
+     route as an intent extra; MainActivity loads it in the webview. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="tasbeeh"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_tasbeeh">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="app.sakina.companion"
+            android:targetClass="app.sakina.companion.MainActivity">
+            <extra android:name="route" android:value="/tasbeeh" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="quran"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_quran">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="app.sakina.companion"
+            android:targetClass="app.sakina.companion.MainActivity">
+            <extra android:name="route" android:value="/?sc=quran" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="prayers"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_prayers">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="app.sakina.companion"
+            android:targetClass="app.sakina.companion.MainActivity">
+            <extra android:name="route" android:value="/" />
+        </intent>
+    </shortcut>
+</shortcuts>

@@ -88,6 +88,27 @@ export function getAudioProgress(): { time: number; duration: number } | null {
 }
 
 let audio: HTMLAudioElement | null = null;
+// Fetch-ahead pool: the next queue files start buffering while the current
+// ayah plays, so per-ayah playback has no audible gap at boundaries.
+const preloaded = new Map<string, HTMLAudioElement>();
+const PRELOAD_AHEAD = 2;
+
+function preloadAhead() {
+  for (const url of queue.slice(0, PRELOAD_AHEAD)) {
+    if (!preloaded.has(url)) {
+      const a = new Audio(url);
+      a.preload = "auto";
+      preloaded.set(url, a);
+    }
+  }
+  // Never hold more than a handful of elements.
+  if (preloaded.size > PRELOAD_AHEAD * 3) {
+    for (const k of [...preloaded.keys()].slice(0, preloaded.size - PRELOAD_AHEAD)) {
+      if (!queue.includes(k)) preloaded.delete(k);
+    }
+  }
+}
+
 let queue: string[] = [];
 let queueSurah: number | undefined;
 let queueFirstAyah: number | undefined;
@@ -96,6 +117,7 @@ let queuePreludes = 0; // leading unnumbered tracks (the basmala) before ayah 1
 
 export function stopAudio() {
   queue = [];
+  preloaded.clear();
   queueSurah = undefined;
   queueFirstAyah = undefined;
   if (audio) {
@@ -122,13 +144,23 @@ export function resumePlayback() {
   }
 }
 
+// The sounding ayah for a queue position. During a prelude track (the
+// basmala) the ayah is 0 — no numbered verse is sounding; the reader
+// highlights the basmala line instead. EXACT by construction.
+export function queueAyahAt(index: number, firstAyah: number, preludes: number): number {
+  return index < preludes ? 0 : firstAyah + (index - preludes);
+}
+
 function playQueue(source: string) {
   const next = queue.shift();
   if (!next) {
     setState({ source: null, status: "idle" });
     return;
   }
-  audio = new Audio(next);
+  const ready = preloaded.get(next);
+  preloaded.delete(next);
+  audio = ready ?? new Audio(next);
+  preloadAhead();
   audio.onended = () => {
     queueIndex += 1;
     playQueue(source);
@@ -140,7 +172,7 @@ function playQueue(source: string) {
     surah: queueSurah,
     ayah:
       queueFirstAyah != null
-        ? queueFirstAyah + Math.max(0, queueIndex - queuePreludes)
+        ? queueAyahAt(queueIndex, queueFirstAyah, queuePreludes)
         : undefined,
   });
 }

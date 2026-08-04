@@ -157,3 +157,45 @@
 @utility border-surface {
   border-color: var(--surface-border);
 }
+
+/* Accessibility: keyboard focus, skip navigation, vestibular safety. */
+:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.skip-link {
+  position: fixed;
+  inset-inline-start: 0;
+  top: 0;
+  z-index: 100;
+  background: var(--color-ink, #1a1a1a);
+  color: #fff;
+  padding: 0.6rem 1rem;
+  border-radius: 0 0 8px 0;
+  transform: translateY(-150%);
+  transition: transform 0.15s ease;
+}
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Night palette: raw zinc grays are tuned for light surfaces and fail AA on
+   the dark ground — lift them (and the deep gold) when midnight is active. */
+[data-app-theme="midnight"] .text-zinc-400 { color: oklch(0.7 0.01 80); }
+[data-app-theme="midnight"] .text-zinc-500 { color: oklch(0.74 0.01 80); }
+[data-app-theme="midnight"] .text-zinc-600 { color: oklch(0.78 0.01 80); }
+[data-app-theme="midnight"] .text-zinc-700 { color: oklch(0.84 0.01 80); }
+[data-app-theme="midnight"] .text-gold-deep { color: oklch(0.82 0.1 75); }

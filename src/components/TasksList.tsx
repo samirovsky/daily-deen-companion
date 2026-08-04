@@ -84,7 +84,7 @@ export function TasksList({ log, date, profile, onChange }: Props) {
                   role="checkbox"
                   aria-checked={done}
                   aria-label={task.label}
-                  className={`size-6 rounded-md flex items-center justify-center transition-colors shrink-0 ${
+                  className={`size-6 rounded-md flex items-center justify-center transition-colors shrink-0 relative before:absolute before:-inset-2.5 before:content-[''] ${
                     done
                       ? "bg-ink border-ink text-sand"
                       : "border border-surface hover:border-ink"
@@ -95,7 +95,7 @@ export function TasksList({ log, date, profile, onChange }: Props) {
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-ink truncate">{task.label}</p>
                   {showArabic && (
-                    <p className="text-xs text-zinc-500 font-arabic rtl truncate">{task.arabic}</p>
+                    <p className="text-xs text-zinc-500 font-arabic rtl truncate" lang="ar" dir="rtl">{task.arabic}</p>
                   )}
                 </div>
                 {isCounter && (
@@ -112,7 +112,7 @@ export function TasksList({ log, date, profile, onChange }: Props) {
                     <button
                       onClick={() => stepNafilah(-2)}
                       aria-label="−2"
-                      className="size-6 rounded-full border border-surface text-zinc-500 hover:text-ink flex items-center justify-center"
+                      className="size-6 rounded-full border border-surface text-zinc-500 hover:text-ink flex items-center justify-center relative before:absolute before:-inset-2.5 before:content-['']"
                     >
                       <Minus className="size-3" />
                     </button>
@@ -122,7 +122,7 @@ export function TasksList({ log, date, profile, onChange }: Props) {
                     <button
                       onClick={() => stepNafilah(2)}
                       aria-label="+2"
-                      className="size-6 rounded-full bg-ink text-sand flex items-center justify-center"
+                      className="size-6 rounded-full bg-ink text-sand flex items-center justify-center relative before:absolute before:-inset-2.5 before:content-['']"
                     >
                       <Plus className="size-3" />
                     </button>

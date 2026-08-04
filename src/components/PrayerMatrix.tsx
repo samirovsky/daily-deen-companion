@@ -142,6 +142,7 @@ export function PrayerMatrix({ log, date, profile, onChange }: Props) {
               <div key={k} className="flex flex-col gap-1">
                 <button
                   onClick={() => toggle(k, "farz")}
+                  aria-pressed={done}
                   className={`h-9 rounded-full text-[11px] font-medium transition-colors relative ${
                     done ? "bg-ink text-sand" : "border border-surface text-zinc-400 hover:text-ink"
                   }`}
@@ -151,6 +152,7 @@ export function PrayerMatrix({ log, date, profile, onChange }: Props) {
                 {isRawatib ? (
                   <button
                     onClick={() => toggle(k as (typeof PRAYERS)[number], "sunnah")}
+                    aria-pressed={st.sunnah}
                     title={t("prayer.rawatibHint")}
                     className={`h-6 rounded-full px-2 text-[10px] font-semibold whitespace-nowrap leading-6 transition-colors ${
                       st.sunnah
@@ -183,6 +185,7 @@ export function PrayerMatrix({ log, date, profile, onChange }: Props) {
             <button
               key={k}
               onClick={() => toggleExtra(k)}
+              aria-pressed={on}
               className={`h-14 rounded-xl text-[11px] font-medium transition-colors flex flex-col items-center justify-center gap-1 ${
                 on
                   ? "bg-gold/15 text-gold border border-gold/30"

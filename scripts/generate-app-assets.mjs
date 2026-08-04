@@ -14,9 +14,22 @@ const TEAL_HI = "#2a7263";
 const TEAL_LO = "#153f37";
 const CREAM = "#f7f2e3";
 
-// The mark: crescent open to the top-right; its lower tip extends into a
-// calligraphic tail that sweeps under the bay and closes in a loop — one
-// continuous gesture, like a signature.
+// The mark: a tasbih habit ring — nine beads climb the circle, growing
+// subtly, and the crescent is the tenth position, the ring's clasp. Daily
+// practice and worship in one gesture; circular, so both platform masks
+// crop nothing.
+const beadRing = (() => {
+  const N = 10, R = 60, parts = [];
+  for (let i = 1; i < N; i++) {
+    const ang = -Math.PI / 2 + (i / N) * Math.PI * 2;
+    const x = 100 + R * Math.cos(ang);
+    const y = 100 + R * Math.sin(ang);
+    const r = 8 + i * 0.55; // quiet progress toward the crescent
+    parts.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="url(#gold)"/>`);
+  }
+  return parts.join("\n      ");
+})();
+
 const mark = (size) => `
   <svg width="${size}" height="${size}" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
     <defs>
@@ -26,18 +39,12 @@ const mark = (size) => `
         <stop offset="100%" stop-color="#9a7a1e"/>
       </linearGradient>
     </defs>
+    ${beadRing}
     <mask id="crescent">
-      <circle cx="92" cy="82" r="50" fill="white"/>
-      <circle cx="114" cy="72" r="44" fill="black"/>
+      <circle cx="100" cy="40" r="21" fill="white"/>
+      <circle cx="110" cy="34" r="18" fill="black"/>
     </mask>
     <rect width="200" height="200" fill="url(#gold)" mask="url(#crescent)"/>
-    <!-- Tail: from the crescent's lower tip, sweep down-right and loop -->
-    <path d="M 62 112
-             C 72 134, 98 150, 122 148
-             C 146 145, 156 129, 147 119
-             C 138 110, 121 115, 121 130
-             C 121 146, 140 155, 160 147"
-          fill="none" stroke="url(#gold)" stroke-width="9.5" stroke-linecap="round"/>
   </svg>`;
 
 const tealGround = `background:linear-gradient(135deg,${TEAL_HI},${TEAL_LO})`;

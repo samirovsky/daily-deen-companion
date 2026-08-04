@@ -83,7 +83,7 @@ function AnalyticsPage() {
         <h1 className="text-2xl font-serif font-medium text-ink mt-1">{t("analytics.title")}</h1>
       </header>
 
-      <main className="max-w-md lg:max-w-4xl mx-auto px-6 space-y-6 lg:grid lg:grid-cols-2 lg:gap-8 lg:space-y-0 lg:items-start">
+      <main id="main" className="max-w-md lg:max-w-4xl mx-auto px-6 space-y-6 lg:grid lg:grid-cols-2 lg:gap-8 lg:space-y-0 lg:items-start">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:col-span-2">
           <StatCard icon={<Flame className="size-4" />} label={t("analytics.currentStreak")} value={stats.streak} suffix={t("analytics.daysSuffix")} />
           <StatCard icon={<TrendingUp className="size-4" />} label={t("analytics.longestStreak")} value={stats.longest} suffix={t("analytics.daysSuffix")} />

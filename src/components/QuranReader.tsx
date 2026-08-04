@@ -3,15 +3,9 @@ import { Link } from "@tanstack/react-router";
 import { loadSurahText } from "@/lib/quran-text";
 import { splitBasmala } from "@/lib/basmala";
 import { surahByNumber } from "@/lib/quran-data";
-import { ayahAtProgress, ayahWeights } from "@/lib/quran-progress";
 import { loadProfile } from "@/lib/storage";
 import { resolveDark } from "@/lib/themes";
-import {
-  DEFAULT_RECITER,
-  RECITERS,
-  getAudioProgress,
-  playSurahContinuous,
-} from "@/lib/recitation";
+import { DEFAULT_RECITER, RECITERS, playAyahRange } from "@/lib/recitation";
 import { usePlayback } from "@/lib/use-playback";
 import { useI18n } from "@/lib/i18n";
 import { PlayButton } from "@/components/PlayButton";
@@ -81,39 +75,13 @@ export function readerSourceId(surah: number): string {
   return `reader:${surah}`;
 }
 
+// Per-ayah queue playback: the sounding ayah is the queue position — EXACT,
+// not estimated. Fetch-ahead in the queue keeps boundaries gapless; the
+// basmala prelude plays as ayah 0 (surahs other than 1 and 9).
 export function startReaderPlayback(surah: number) {
   const reciter = loadProfile().reciter ?? DEFAULT_RECITER;
-  playSurahContinuous(reciter, surah, readerSourceId(surah));
-}
-
-// Tracks the estimated ayah during continuous playback. The recitation is one
-// gapless file, so the position is derived from playback progress weighted by
-// ayah length — close enough to follow along, but an ESTIMATE, never an exact
-// ayah boundary.
-export function useEstimatedAyah(
-  ayat: string[] | null,
-  active: boolean,
-  leadText?: string | null,
-): number {
-  const cumulative = useMemo(() => (ayat ? ayahWeights(ayat, leadText) : []), [ayat, leadText]);
-  const [ayah, setAyah] = useState(0);
-
-  useEffect(() => {
-    if (!active || !cumulative.length) {
-      setAyah(0);
-      return;
-    }
-    let raf = 0;
-    const tick = () => {
-      const p = getAudioProgress();
-      if (p && p.duration > 0) setAyah(ayahAtProgress(cumulative, p.time / p.duration));
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [active, cumulative]);
-
-  return ayah;
+  const info = surahByNumber(surah);
+  playAyahRange(reciter, surah, 1, info?.ayat ?? 1, readerSourceId(surah));
 }
 
 const ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩";
@@ -152,12 +120,31 @@ function AyahMark({ n, theme, fontSize }: { n: number; theme: Palette; fontSize:
 type Palette = (typeof READER_THEMES)[ReaderPalette];
 
 // The basmala on its own centered line — visually distinct, never numbered.
-export function BasmalaLine({ text, theme, fontSize }: { text: string; theme: Palette; fontSize: number }) {
+export function BasmalaLine({
+  text,
+  theme,
+  fontSize,
+  active = false,
+}: {
+  text: string;
+  theme: Palette;
+  fontSize: number;
+  active?: boolean;
+}) {
   return (
     <p
       className="font-arabic text-center"
       dir="rtl"
-      style={{ color: theme.word, fontSize: fontSize * 1.05, lineHeight: 2, marginBottom: "0.6em" }}
+      lang="ar"
+      style={{
+        color: theme.word,
+        fontSize: fontSize * 1.05,
+        lineHeight: 2,
+        marginBottom: "0.6em",
+        background: active ? theme.highlight : undefined,
+        borderRadius: 6,
+        transition: "background 0.5s ease",
+      }}
     >
       {text}
     </p>
@@ -169,6 +156,7 @@ export function BasmalaLine({ text, theme, fontSize }: { text: string; theme: Pa
 function FlowingSurah({
   ayat,
   basmala,
+  basmalaActive = false,
   currentAyah,
   theme,
   fontSize,
@@ -176,6 +164,7 @@ function FlowingSurah({
 }: {
   ayat: string[];
   basmala?: string | null;
+  basmalaActive?: boolean;
   currentAyah: number;
   theme: Palette;
   fontSize: number;
@@ -183,11 +172,14 @@ function FlowingSurah({
 }) {
   return (
     <>
-      {basmala && <BasmalaLine text={basmala} theme={theme} fontSize={fontSize} />}
+      {basmala && (
+        <BasmalaLine text={basmala} theme={theme} fontSize={fontSize} active={basmalaActive} />
+      )}
       <p
         className="font-arabic rtl text-justify"
         style={{ color: theme.text, fontSize, lineHeight: 2.2 }}
         dir="rtl"
+        lang="ar"
       >
         {ayat.map((text, i) => {
           const n = i + 1;
@@ -247,11 +239,8 @@ export function QuranReaderStrip({ surah }: { surah: number }) {
 
   const split = useMemo(() => (ayat ? splitBasmala(surah, ayat) : null), [ayat, surah]);
   const active = playback.source === readerSourceId(surah) && playback.status !== "idle";
-  const currentAyah = useEstimatedAyah(
-    split?.ayat ?? null,
-    active && playback.status === "playing",
-    split?.basmala,
-  );
+  // Exact: the queue position IS the sounding ayah (0 = basmala prelude).
+  const currentAyah = active ? (playback.ayah ?? 0) : 0;
 
   useEffect(() => {
     const el = currentRef.current;
@@ -281,6 +270,7 @@ export function QuranReaderStrip({ surah }: { surah: number }) {
           <FlowingSurah
             ayat={split.ayat}
             basmala={split.basmala}
+            basmalaActive={active && playback.status === "playing" && currentAyah === 0}
             currentAyah={currentAyah}
             theme={theme}
             fontSize={19}

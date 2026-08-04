@@ -73,7 +73,7 @@ function TasbeehPage() {
         <h1 className="text-2xl font-serif font-medium text-ink mt-1">{t("tasbeeh.title")}</h1>
       </header>
 
-      <main className="max-w-md lg:max-w-xl mx-auto px-6 w-full flex-1 flex flex-col gap-6">
+      <main id="main" className="max-w-md lg:max-w-xl mx-auto px-6 w-full flex-1 flex flex-col gap-6">
         <div className="flex gap-2 overflow-x-auto pb-2 -mx-1 px-1">
           {TASBEEH_PRESETS.map((p) => (
             <button

@@ -140,6 +140,12 @@ function applyTheme(theme: AppTheme) {
   root.style.setProperty("--sanctuary-sand", theme.sand);
   root.style.setProperty("--sanctuary-parchment", theme.parchment);
   root.style.setProperty("--sanctuary-gold", theme.gold);
+  // AA-contrast companion for small gold text: deep on light themes,
+  // lifted on dark ones (dark ground needs a LIGHTER accent to pass).
+  root.style.setProperty(
+    "--color-gold-deep",
+    theme.dark ? "oklch(0.82 0.1 75)" : "oklch(0.5 0.11 70)",
+  );
   root.style.setProperty("--sanctuary-gold-soft", theme.goldSoft);
   root.style.setProperty("--foreground", theme.foreground);
   root.style.setProperty("--card", theme.card);

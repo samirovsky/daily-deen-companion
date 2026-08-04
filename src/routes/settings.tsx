@@ -169,7 +169,7 @@ function SettingsPage() {
         <h1 className="text-2xl font-serif font-medium text-ink mt-1">{t("settings.title")}</h1>
       </header>
 
-      <main className="max-w-md lg:max-w-4xl mx-auto px-6 space-y-6 lg:space-y-0 lg:columns-2 lg:gap-x-10">
+      <main id="main" className="max-w-md lg:max-w-4xl mx-auto px-6 space-y-6 lg:space-y-0 lg:columns-2 lg:gap-x-10">
         <Section title={t("settings.language")} icon={<Globe className="size-4" />}>
           <div className="grid grid-cols-3 gap-2">
             {LANGS.map((l) => (

@@ -26,7 +26,13 @@ export function canNotify(): boolean {
 function notify(title: string, body: string) {
   if (!canNotify()) return;
   try {
-    new Notification(title, { body, icon: "/favicon.ico", tag: title });
+    const n = new Notification(title, { body, icon: "/favicon.ico", tag: title });
+    // Deep-link: clicking a reminder brings the app forward on Today.
+    n.onclick = () => {
+      window.focus();
+      if (window.location.pathname !== "/") window.location.href = "/";
+      n.close();
+    };
   } catch {}
 }
 

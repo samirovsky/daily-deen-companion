@@ -70,5 +70,23 @@
 	<true/>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>UIApplicationShortcutItems</key>
+	<array>
+		<dict>
+			<key>UIApplicationShortcutItemType</key><string>route:/tasbeeh</string>
+			<key>UIApplicationShortcutItemTitle</key><string>Tasbeeh</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key><string>circle.dotted</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemType</key><string>route:/?sc=quran</string>
+			<key>UIApplicationShortcutItemTitle</key><string>Continue Quran</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key><string>book</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemType</key><string>route:/</string>
+			<key>UIApplicationShortcutItemTitle</key><string>Mark Prayers</string>
+			<key>UIApplicationShortcutItemIconSymbolName</key><string>checkmark.circle</string>
+		</dict>
+	</array>
 </dict>
 </plist>

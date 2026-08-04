@@ -21,7 +21,6 @@ import {
   readerSourceId,
   resolveReaderTheme,
   startReaderPlayback,
-  useEstimatedAyah,
   type ReaderPalette,
 } from "@/components/QuranReader";
 import { ArrowLeft } from "lucide-react";
@@ -108,7 +107,9 @@ function ReadPage() {
 
   const active = playback.source === readerSourceId(surahNum) && playback.status !== "idle";
   const playing = active && playback.status === "playing";
-  const currentAyah = useEstimatedAyah(split?.ayat ?? null, playing, split?.basmala);
+  // Exact: per-ayah queue playback reports the sounding ayah directly
+  // (0 while the basmala prelude is playing — nothing numbered highlights).
+  const currentAyah = active ? (playback.ayah ?? 0) : 0;
 
   // Jump to the requested ayah (resume link) once the text is rendered.
   useEffect(() => {
@@ -173,7 +174,10 @@ function ReadPage() {
     const rect = el.getBoundingClientRect();
     const delta = rect.top - window.innerHeight / 2 + rect.height / 2;
     if (Math.abs(delta) < 40) return; // already centred — avoid jitter
-    window.scrollTo({ top: window.scrollY + delta, behavior: "smooth" });
+    window.scrollTo({
+      top: window.scrollY + delta,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
   }, [currentAyah, playing]);
 
   if (!info) {
@@ -199,9 +203,9 @@ function ReadPage() {
           <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden />
         </Link>
         <div className="flex-1 min-w-0">
-          <p className="font-arabic text-lg leading-tight" lang="ar">
+          <h1 className="font-arabic text-lg leading-tight font-normal" lang="ar">
             سورة {info.arabic}
-          </p>
+          </h1>
           {lang !== "ar" && <p className="text-[11px] opacity-80">{info.translit}</p>}
         </div>
         <span className="font-arabic text-sm opacity-70" lang="ar">
@@ -209,12 +213,13 @@ function ReadPage() {
         </span>
       </header>
 
-      <main className="max-w-2xl mx-auto px-6 pt-8" style={{ paddingBottom: "45vh" }} lang="ar">
+      <main id="main" className="max-w-2xl mx-auto px-6 pt-8" style={{ paddingBottom: "45vh" }} lang="ar">
         {split ? (
           <div style={{ paddingTop: "12vh" }}>
             <FlowingSurah
               ayat={split.ayat}
               basmala={split.basmala}
+              basmalaActive={playing && currentAyah === 0}
               currentAyah={currentAyah}
               theme={theme}
               fontSize={settings.fontSize}
@@ -255,7 +260,7 @@ function ReadPage() {
           >
             <span className="flex-1 text-start text-sm font-medium">
               {active && currentAyah
-                ? t("reader.ayahAbout", { a: currentAyah, b: info.ayat })
+                ? t("reader.ayahOf", { a: currentAyah, b: info.ayat })
                 : t("guide.play")}
             </span>
             <span className="text-[10px] uppercase tracking-widest">

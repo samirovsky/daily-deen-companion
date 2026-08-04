@@ -99,19 +99,19 @@ export function HadithCard({ date }: { date: Date }) {
                   const reciter = loadProfile().reciter ?? DEFAULT_RECITER;
                   playAyahRange(reciter, content.quran!.surah, content.quran!.ayah);
                 }}
-                className="size-8 rounded-full hover:bg-parchment flex items-center justify-center text-zinc-500 hover:text-gold"
+                className="size-8 rounded-full hover:bg-parchment flex items-center justify-center text-zinc-500 hover:text-gold relative before:absolute before:-inset-1.5 before:content-['']"
               />
             )}
             <button
               onClick={toggleBookmark}
-              className="size-8 rounded-full hover:bg-parchment flex items-center justify-center text-zinc-500 hover:text-gold"
+              className="size-8 rounded-full hover:bg-parchment flex items-center justify-center text-zinc-500 hover:text-gold relative before:absolute before:-inset-1.5 before:content-['']"
               aria-label="Bookmark"
             >
               {bookmarked ? <BookmarkCheck className="size-4 text-gold" /> : <Bookmark className="size-4" />}
             </button>
             <button
               onClick={share}
-              className="size-8 rounded-full hover:bg-parchment flex items-center justify-center text-zinc-500 hover:text-ink"
+              className="size-8 rounded-full hover:bg-parchment flex items-center justify-center text-zinc-500 hover:text-ink relative before:absolute before:-inset-1.5 before:content-['']"
               aria-label="Share"
             >
               <Share2 className="size-4" />
