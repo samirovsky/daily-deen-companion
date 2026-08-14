@@ -77,6 +77,7 @@ function seed(lang, appearance) {
 const DEVICES = [
   { tag: "iphone67", width: 430, height: 932, scale: 3 }, // → 1290×2796
   { tag: "ipad129", width: 1024, height: 1366, scale: 2 }, // → 2048×2732
+  { tag: "mac", width: 1440, height: 900, scale: 2 }, // → 2880×1800 (Mac App Store 16:10)
 ];
 
 // SHOT_LANG=ar renders the whole set in Arabic (for the ar-SA store listing).
