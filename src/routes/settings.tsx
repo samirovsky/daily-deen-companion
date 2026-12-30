@@ -162,7 +162,7 @@ function SettingsPage() {
 
   return (
     <div className="min-h-screen bg-background geometric-pattern pb-24">
-      <header className="pt-10 pb-6 px-6 max-w-md lg:max-w-4xl mx-auto">
+      <header className="pt-[calc(2.5rem+env(safe-area-inset-top))] pb-6 px-6 max-w-md lg:max-w-4xl mx-auto">
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gold">
           {t("settings.header")}
         </p>

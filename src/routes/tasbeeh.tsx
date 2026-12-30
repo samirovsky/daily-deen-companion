@@ -66,7 +66,7 @@ function TasbeehPage() {
 
   return (
     <div className="min-h-screen bg-background geometric-pattern pb-24 flex flex-col">
-      <header className="pt-10 pb-4 px-6 max-w-md lg:max-w-xl mx-auto w-full">
+      <header className="pt-[calc(2.5rem+env(safe-area-inset-top))] pb-4 px-6 max-w-md lg:max-w-xl mx-auto w-full">
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gold">
           {t("tasbeeh.header")}
         </p>

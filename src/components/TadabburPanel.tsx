@@ -101,7 +101,7 @@ export function TadabburPanel({
   const words = value.trim() ? value.trim().split(/\s+/).length : 0;
 
   return (
-    <div className="fixed inset-0 z-50 bg-background flex flex-col">
+    <div className="fixed inset-0 z-50 bg-background flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
       <header className="flex items-center gap-3 px-5 py-3 border-b border-black/5">
         <div className="flex-1 min-w-0">
           <h2 className="text-base font-serif font-medium text-ink">{t("task.tadabbur")}</h2>

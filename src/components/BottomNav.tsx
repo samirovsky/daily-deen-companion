@@ -13,7 +13,7 @@ export function BottomNav() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { t } = useI18n();
   return (
-    <nav className="fixed bottom-0 inset-x-0 h-16 bg-background/90 backdrop-blur-xl border-t border-black/5 z-50">
+    <nav className="fixed bottom-0 inset-x-0 h-[calc(4rem+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] bg-background/90 backdrop-blur-xl border-t border-black/5 z-50">
       <div className="max-w-md mx-auto h-full flex items-center justify-around px-8">
         {items.map(({ to, icon: Icon, key }) => {
           const active = pathname === to;

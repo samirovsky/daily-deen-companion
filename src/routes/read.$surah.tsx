@@ -196,7 +196,7 @@ function ReadPage() {
   return (
     <div className="min-h-screen" style={{ background: theme.bg, color: theme.text }}>
       <header
-        className="sticky top-0 z-10 backdrop-blur-md px-5 py-3 flex items-center gap-3"
+        className="sticky top-0 z-10 backdrop-blur-md px-5 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] flex items-center gap-3"
         style={{ background: `${theme.bg}e6` }}
       >
         <Link to="/" aria-label={t("nav.today")} className="opacity-60 hover:opacity-100 p-2 -m-2">
@@ -248,7 +248,7 @@ function ReadPage() {
       </main>
 
       <div
-        className="fixed bottom-0 inset-x-0 px-6 pb-6 pt-10"
+        className="fixed bottom-0 inset-x-0 px-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-10"
         style={{ background: `linear-gradient(transparent, ${theme.bg} 55%)` }}
       >
         <div className="max-w-2xl mx-auto">

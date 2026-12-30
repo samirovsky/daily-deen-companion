@@ -114,7 +114,7 @@ export function PrayerMatrix({ log, date, profile, onChange }: Props) {
       )}
 
       <div className="card-surface p-4 flex items-center gap-4">
-        <div className="relative size-14 shrink-0">
+        <div className="relative size-14 shrink-0 hidden sm:block">
           <svg className="size-full -rotate-90" viewBox="0 0 48 48">
             <circle cx="24" cy="24" r="20" className="fill-none stroke-zinc-100" strokeWidth="4" />
             <circle
@@ -132,7 +132,7 @@ export function PrayerMatrix({ log, date, profile, onChange }: Props) {
             {pct}%
           </div>
         </div>
-        <div className="flex-1 grid grid-cols-5 gap-1.5">
+        <div className="flex-1 grid grid-cols-[1fr_1.25fr_1fr_1fr_1fr] gap-1.5">
           {PRAYERS.map((k) => {
             const st = log.prayers[k];
             const done = st.farz;
@@ -154,7 +154,7 @@ export function PrayerMatrix({ log, date, profile, onChange }: Props) {
                     onClick={() => toggle(k as (typeof PRAYERS)[number], "sunnah")}
                     aria-pressed={st.sunnah}
                     title={t("prayer.rawatibHint")}
-                    className={`h-6 rounded-full px-2 text-[10px] font-semibold whitespace-nowrap leading-6 transition-colors ${
+                    className={`h-6 rounded-full text-[9px] sm:text-[10px] font-semibold whitespace-nowrap leading-6 transition-colors ${
                       st.sunnah
                         ? "bg-gold/20 text-gold border border-gold/30"
                         : "border border-dashed border-surface text-zinc-400 hover:text-gold"
